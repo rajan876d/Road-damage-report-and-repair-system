@@ -4,6 +4,7 @@ import AdminManagement from "./pages/admin/AdminManagement";
 import DashboardLayout from "./pages/user/Dashboard";
 import DashboardHome from "./pages/user/DashboardHome";
 import Login from "./pages/auth/Login";
+import MyReports from "./pages/user/MyReports";
 import Notifications from "./pages/user/Notifications";
 import Profile from "./pages/user/Profile";
 import Register from "./pages/auth/Register";
@@ -24,6 +25,7 @@ export default function App() {
           <Route index element={<Navigate replace to="/dashboard" />} />
           <Route path="/dashboard" element={<DashboardHome />} />
           <Route path="/report" element={<Report />} />
+          <Route path="/my-reports" element={<MyReports />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/profile" element={<Profile />} />
         </Route>

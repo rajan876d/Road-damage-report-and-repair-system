@@ -7,11 +7,47 @@ const fieldClassName =
   "mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:bg-slate-50";
 const labelClassName = "block text-sm font-semibold text-slate-700";
 const damageTypes = [
-  { value: "pothole", label: "Pothole" },
-  { value: "crack", label: "Crack" },
-  { value: "waterlogging", label: "Water logging" },
-  { value: "other", label: "Other" },
+  { value: "pothole", label: "Pothole", icon: "pothole" },
+  { value: "crack", label: "Road damage", icon: "damage" },
+  { value: "waterlogging", label: "Water logging", icon: "water" },
 ];
+function ReportTypeIcon({ name }) {
+  const icons = {
+    pothole: (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="2.5" />
+      </>
+    ),
+    damage: (
+      <>
+        <path d="M10.3 3.8 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z" />
+        <path d="M12 9v4m0 3h.01" />
+      </>
+    ),
+    water: (
+      <>
+        <path d="M12 3C9 7 6 10.3 6 14a6 6 0 0 0 12 0c0-3.7-3-7-6-11Z" />
+        <path d="M4 8c-.7 1-1 1.8-1 2.8M20 8c.7 1 1 1.8 1 2.8" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-8"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.8"
+      viewBox="0 0 24 24"
+    >
+      {icons[name]}
+    </svg>
+  );
+}
 
 export default function Report() {
   const navigate = useNavigate();
@@ -185,20 +221,29 @@ export default function Report() {
               Near a school or hospital
             </label>
           </fieldset>
-          <label className={labelClassName}>
-            Report type
-            <select
-              className={fieldClassName}
-              onChange={(event) => setDamageType(event.target.value)}
-              value={damageType}
-            >
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-semibold text-slate-800">Type</legend>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {damageTypes.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
+                <button
+                  aria-pressed={damageType === type.value}
+                  className={`flex min-h-28 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-4 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
+                    damageType === type.value
+                      ? "border-blue-700 bg-blue-50 text-blue-800"
+                      : "border-slate-300 bg-white text-slate-500 hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-800"
+                  }`}
+                  key={type.value}
+                  onClick={() => {
+                    setDamageType(type.value);
+                  }}
+                  type="button"
+                >
+                  <ReportTypeIcon name={type.icon} />
+                  <span className="text-sm font-semibold">{type.label}</span>
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </fieldset>
           <label className={labelClassName}>
             Description <span className="font-normal text-slate-400">(optional)</span>
             <textarea

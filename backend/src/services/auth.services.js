@@ -42,4 +42,36 @@ const getMe = async (id) => {
   return publicUser(user);
 }; 
 
-export default { login, register, getMe };
+const updateProfile = async (id, input) => {
+  const emailOwner = await User.findOne({
+    email: input.email,
+    _id: { $ne: id },
+  });
+  if (emailOwner) {
+    const error = new Error("Email already used");
+    error.code = "EMAIL_ALREADY_USED";
+    throw error;
+  }
+
+  const user = await User.findByIdAndUpdate(
+    id,
+    { name: input.name, email: input.email },
+    { new: true, runValidators: true },
+  );
+  if (!user) throw new Error("User not found");
+  return publicUser(user);
+};
+
+const updatePassword = async (id, input) => {
+  const user = await User.findById(id);
+  if (!user) throw new Error("User not found");
+
+  const isMatch = await bcrypt.compare(input.currentPassword, user.password);
+  if (!isMatch) throw new Error("Current password is incorrect");
+
+  user.password = await bcrypt.hash(input.newPassword, 10);
+  await user.save();
+  return { message: "Password updated successfully" };
+};
+
+export default { login, register, getMe, updateProfile, updatePassword };

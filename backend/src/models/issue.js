@@ -2,16 +2,34 @@ import mongoose from "mongoose";
 
 const issueSchema = new mongoose.Schema(
   {
-    ward: { type: mongoose.Schema.Types.ObjectId, ref: "Ward", required: true },
-    road: { type: mongoose.Schema.Types.ObjectId, ref: "Road", required: true },
+    locationName: { type: String, required: true, trim: true },
+    roadType: { type: String, enum: ["Main", "Local"], default: "Local" },
+    nearBusRoute: { type: Boolean, default: false },
+    nearSchoolOrHospital: { type: Boolean, default: false },
     damageType: {
       type: String,
-      enum: ["pothole", "crack", "other"],
+      enum: [
+        "pothole",
+        "crack",
+        "waterlogging",
+        "zebra_crossing",
+        "traffic_sign",
+        "footpath",
+        "divider",
+        "other",
+      ],
       required: true,
+    },
+    otherType: {
+      type: String,
+      enum: ["zebra_crossing", "traffic_sign", "footpath", "divider"],
     },
     description: { type: String, default: "" },
     photo: { type: String, default: "" },
-    location: { lat: Number, lng: Number },
+    location: {
+      lat: { type: Number, required: true },
+      lng: { type: Number, required: true },
+    },
     reporters: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     reportCount: { type: Number, default: 1 },
     status: {

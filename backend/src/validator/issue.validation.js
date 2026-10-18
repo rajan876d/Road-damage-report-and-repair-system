@@ -1,11 +1,26 @@
 import { z } from "zod";
 
- const createIssueSchema = z.object({
-  ward: z.string().min(1),
-  road: z.string().min(1),
-  damageType: z.enum(["pothole", "crack", "other"]),
+const createIssueSchema = z.object({
+  locationName: z.string().trim().min(1),
+  roadType: z.enum(["Main", "Local"]).default("Local"),
+  nearBusRoute: z.boolean().default(false),
+  nearSchoolOrHospital: z.boolean().default(false),
+  damageType: z.enum([
+    "pothole",
+    "crack",
+    "waterlogging",
+    "zebra_crossing",
+    "traffic_sign",
+    "footpath",
+    "divider",
+    "other",
+  ]),
+  otherType: z.enum(["zebra_crossing", "traffic_sign", "footpath", "divider"]).optional(),
   description: z.string().optional(),
-  location: z.object({ lat: z.number(), lng: z.number() }).optional(),
+  location: z.object({
+    lat: z.number().min(27.64).max(27.78),
+    lng: z.number().min(85.25).max(85.42),
+  }),
 });
 
 export default createIssueSchema ;

@@ -6,6 +6,7 @@ import DashboardIcon from "../../components/DashboardIcon";
 const navigation = [
   { to: "/dashboard", label: "Dashboard", icon: "grid", end: true },
   { to: "/report", label: "Report road", icon: "pin" },
+  { to: "/my-reports", label: "My Reports", icon: "file" },
   { to: "/notifications", label: "Notifications", icon: "bell" },
   { to: "/profile", label: "Profile", icon: "user" },
 ];

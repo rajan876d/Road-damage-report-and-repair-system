@@ -9,8 +9,21 @@ const reportSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     damageType: {
       type: String,
-      enum: ["pothole", "crack", "other"],
+      enum: [
+        "pothole",
+        "crack",
+        "waterlogging",
+        "zebra_crossing",
+        "traffic_sign",
+        "footpath",
+        "divider",
+        "other",
+      ],
       required: true,
+    },
+    otherType: {
+      type: String,
+      enum: ["zebra_crossing", "traffic_sign", "footpath", "divider"],
     },
     photo: String,
     note: String,

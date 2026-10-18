@@ -11,6 +11,9 @@ const readResponse = async (response) => {
 export const getPriorityList = async () =>
   readResponse(await fetch("/api/issues/priority", { credentials: "include" }));
 
+export const getMyReports = async () =>
+  readResponse(await fetch("/api/issues/mine", { credentials: "include" }));
+
 export const createRoadReport = async (report) =>
   readResponse(
     await fetch("/api/issues", {

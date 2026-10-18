@@ -1,9 +1,8 @@
 import express from "express";
+import cookieParser from "cookie-parser";
 import authRoutes from "./routers/auth.routes.js";
 import config from "./config/config.js";
 import connectDB from "./config/database.js";
-import wardRoutes from "./routers/ward.routes.js";
-import roadRoutes from "./routers/road.routes.js";
 import issueRoutes from "./routers/issue.routes.js";
 
 connectDB();
@@ -12,11 +11,9 @@ const app = express();
 
 
 app.use(express.json());
-
+app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
-app.use("/api/wards", wardRoutes);
-app.use("/api/roads", roadRoutes);
 app.use("/api/issues", issueRoutes);
 
 
