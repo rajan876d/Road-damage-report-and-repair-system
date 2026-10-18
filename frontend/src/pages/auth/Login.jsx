@@ -1,0 +1,114 @@
+import { useState } from "react";
+import Link from "../../components/Link";
+import { loginUser } from "../../services/auth";
+
+export default function Login() {
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((current) => ({ ...current, [name]: value }));
+    setError("");
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (isSubmitting) return;
+
+    if (!formData.email.trim() || !formData.password) {
+      setError("Please enter your email and password.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError("");
+
+    try {
+      const user = await loginUser({
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+      window.location.assign(user.role === "admin" ? "/admin" : "/dashboard");
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to sign in. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <main className="auth-page">
+      <section className="auth-card" aria-labelledby="login-title">
+        <div className="auth-brand" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <rect x="4" y="4" width="40" height="40" rx="12" />
+            <path d="M17 11 13 37M31 11l4 26M24 12v5m0 6v5m0 6v5" />
+            <circle cx="31" cy="30" r="2.5" />
+          </svg>
+        </div>
+        <p className="auth-eyebrow">ROAD CARE PORTAL</p>
+        <h1 id="login-title">Welcome back</h1>
+        <p className="auth-subtitle">
+          Sign in to report road damage and follow repairs in your ward.
+        </p>
+
+        {error && (
+          <div className="auth-error" role="alert">
+            {error}
+          </div>
+        )}
+        <form className="auth-form" onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
+          <div className="form-field">
+            <label htmlFor="login-email">Email address</label>
+            <input
+              id="login-email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={formData.email}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="login-password">Password</label>
+            <input
+              id="login-password"
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={handleChange}
+            />
+          </div>
+
+          <button className="auth-button" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Signing in..." : "Sign in"}
+          </button>
+        </form>
+
+        <p className="auth-switch">
+          New to Road Care? <Link to="/register">Create an account</Link>
+        </p>
+        <p className="auth-footer">A safer road network starts with your report.</p>
+      </section>
+    </main>
+  );
+}

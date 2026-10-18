@@ -1,0 +1,28 @@
+const readResponse = async (response) => {
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "The request could not be completed.");
+  }
+
+  return data;
+};
+
+export const getPriorityList = async () =>
+  readResponse(await fetch("/api/issues/priority", { credentials: "include" }));
+
+export const createRoadReport = async (report) =>
+  readResponse(
+    await fetch("/api/issues", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        ...report,
+        location: {
+          lat: Number(report.location.lat),
+          lng: Number(report.location.lng),
+        },
+      }),
+    }),
+  );
