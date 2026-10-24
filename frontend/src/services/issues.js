@@ -14,6 +14,19 @@ export const getPriorityList = async () =>
 export const getMyReports = async () =>
   readResponse(await fetch("/api/issues/mine", { credentials: "include" }));
 
+export const uploadRoadPhoto = async (file) => {
+  const formData = new FormData();
+  formData.append("photo", file);
+
+  return readResponse(
+    await fetch("/api/issues/photo", {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    }),
+  );
+};
+
 export const createRoadReport = async (report) =>
   readResponse(
     await fetch("/api/issues", {

@@ -15,13 +15,19 @@ const damageTypeLabels = {
 };
 
 const statusClasses = {
-  Pending: "bg-amber-50 text-amber-800",
-  "In progress": "bg-blue-50 text-blue-800",
-  Fixed: "bg-emerald-50 text-emerald-800",
+  Pending: "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  "In progress": "bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
+  Fixed: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
 };
 
-const formatDate = (date) =>
-  date ? new Date(date).toLocaleString() : "Date unavailable";
+const formatDate = (date) => {
+  if (!date) return "Date unavailable";
+
+  const parsedDate = new Date(date);
+  return Number.isNaN(parsedDate.getTime())
+    ? "Date unavailable"
+    : parsedDate.toLocaleString();
+};
 
 const getReportType = (report) =>
   damageTypeLabels[report.otherType] ||
@@ -42,7 +48,7 @@ function ReportMap({ location }) {
   return (
     <MapContainer
       center={position}
-      className="mt-4 h-52 w-full rounded-xl"
+      className="mt-3 h-40 w-full rounded-lg sm:h-44"
       scrollWheelZoom={false}
       zoom={16}
     >
@@ -86,140 +92,185 @@ export default function MyReports() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-6xl space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-bold tracking-[0.16em] text-blue-700">YOUR ACTIVITY</p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <p className="text-xs font-bold tracking-wide text-blue-700 dark:text-blue-300">Your activity</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             My Reports
           </h1>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500">
             View the reports you submitted and their latest status.
           </p>
         </div>
         <Link
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white transition hover:bg-blue-800"
+          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800"
           to="/report"
         >
-          <DashboardIcon className="size-4" name="pin" />
+          <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <path strokeLinecap="round" d="M12 5v14m-7-7h14" />
+          </svg>
           New report
         </Link>
       </header>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200" role="alert">
           {error}
         </div>
       )}
 
       {isLoading ? (
-        <p className="rounded-2xl border border-slate-200 bg-white px-5 py-10 text-center text-sm text-slate-500">
+        <p className="rounded-xl border border-slate-200 bg-white px-5 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
           Loading your reports...
         </p>
       ) : reports.length ? (
-        <section aria-label="Your submitted reports" className="space-y-4">
+        <section aria-label="Your submitted reports" className="space-y-3">
           {reports.map((report) => (
             <article
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+              className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
               key={report._id}
             >
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
-                <div className="flex min-w-0 items-start gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
                     <DashboardIcon className="size-5" name="pin" />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="break-words text-base font-bold text-slate-900">
+                    <h2 className="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {report.locationName || "Location not provided"}
                     </h2>
-                    <p className="mt-1 text-sm text-slate-500">{getReportType(report)}</p>
+                    <p className="mt-1 text-[11px] text-slate-500">
+                      Damage type <span className="ml-1 font-medium text-slate-700 dark:text-slate-300">{getReportType(report)}</span>
+                    </p>
                   </div>
                 </div>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-bold ${
-                    statusClasses[report.status] || "bg-slate-100 text-slate-700"
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                    statusClasses[report.status] || "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                   }`}
                 >
-                  {report.status}
+                  {report.status || "Status unavailable"}
                 </span>
               </div>
 
-              <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.85fr)]">
-                <div className="space-y-5">
-                  {report.description ? (
+              <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(230px,0.8fr)]">
+                <div className="min-w-0 space-y-4">
+                  <dl className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 px-3 py-3 dark:bg-slate-800/70">
                     <div>
-                      <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                        Description
-                      </h3>
-                      <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                      <dt className="text-[10px] text-slate-500">Road type</dt>
+                      <dd className="mt-1 text-sm font-medium text-slate-800 dark:text-slate-200">{report.roadType || "Local"}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] text-slate-500">Priority score</dt>
+                      <dd className="mt-1 text-sm font-medium text-slate-800 dark:text-slate-200">{report.priorityScore ?? "—"}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] text-slate-500">Community reports</dt>
+                      <dd className="mt-1 text-sm font-medium text-slate-800 dark:text-slate-200">{report.reportCount ?? 1}</dd>
+                    </div>
+                  </dl>
+
+                  {report.description ? (
+                    <div className="space-y-1">
+                      <h3 className="text-[11px] font-semibold text-slate-500">Description</h3>
+                      <p className="whitespace-pre-wrap text-xs leading-5 text-slate-700 dark:text-slate-300">
                         {report.description}
                       </p>
                     </div>
                   ) : null}
 
-                  {report.photo ? (
-                    <img
-                      alt={`Photo for ${getReportType(report)} report`}
-                      className="max-h-64 w-full rounded-xl object-cover"
-                      src={report.photo}
-                    />
-                  ) : null}
-
-                  <dl className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
                     <div>
-                      <dt className="text-xs font-semibold text-slate-500">Submitted</dt>
-                      <dd className="mt-1 text-sm text-slate-800">{formatDate(report.createdAt)}</dd>
+                      <dt className="text-[10px] text-slate-500">Submitted</dt>
+                      <dd className="mt-1 text-[11px] text-slate-800 dark:text-slate-200">{formatDate(report.createdAt)}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-semibold text-slate-500">Last updated</dt>
-                      <dd className="mt-1 text-sm text-slate-800">{formatDate(report.updatedAt)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-semibold text-slate-500">Road type</dt>
-                      <dd className="mt-1 text-sm text-slate-800">{report.roadType || "Local"}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-semibold text-slate-500">Community reports</dt>
-                      <dd className="mt-1 text-sm text-slate-800">{report.reportCount ?? 1}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-semibold text-slate-500">Priority score</dt>
-                      <dd className="mt-1 text-sm text-slate-800">{report.priorityScore ?? "—"}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-semibold text-slate-500">Coordinates</dt>
-                      <dd className="mt-1 break-all text-sm text-slate-800">
-                        {Number.isFinite(report.location?.lat) && Number.isFinite(report.location?.lng)
-                          ? `${report.location.lat.toFixed(5)}, ${report.location.lng.toFixed(5)}`
-                          : "Unavailable"}
-                      </dd>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <dt className="text-xs font-semibold text-slate-500">Nearby features</dt>
-                      <dd className="mt-1 text-sm text-slate-800">
-                        {[
-                          report.nearBusRoute && "Bus route",
-                          report.nearSchoolOrHospital && "School or hospital",
-                        ].filter(Boolean).join(", ") || "None selected"}
-                      </dd>
+                      <dt className="text-[10px] text-slate-500">Last updated</dt>
+                      <dd className="mt-1 text-[11px] text-slate-800 dark:text-slate-200">{formatDate(report.updatedAt)}</dd>
                     </div>
                   </dl>
 
-                  <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600">
-                    Your latest update is shown by the report status. Admin replies are not available yet.
-                  </p>
+                  <div>
+                    <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      <DashboardIcon className="size-3.5" name="file" />
+                      Uploaded evidence
+                    </h3>
+                    {report.photo ? (
+                      <a
+                        className="flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 p-2 transition hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-700"
+                        href={report.photo}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        <img
+                          alt={`Photo of ${getReportType(report)} road damage`}
+                          className="size-16 shrink-0 rounded-md object-cover"
+                          src={report.photo}
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate text-[11px] font-semibold text-slate-800 dark:text-slate-200">Road damage photo</span>
+                          <span className="mt-1 block text-[10px] text-slate-500">Image uploaded with this report</span>
+                          <span className="mt-1 block text-[10px] font-medium text-blue-700 dark:text-blue-300">View attachment ↗</span>
+                        </span>
+                      </a>
+                    ) : (
+                      <p className="rounded-lg border border-dashed border-slate-200 px-3 py-3 text-[11px] text-slate-500 dark:border-slate-700">
+                        No image was attached to this report.
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-700">Reported location</h3>
+                <div className="min-w-0">
+                  <h3 className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    <DashboardIcon className="size-3.5" name="pin" />
+                    Reported location
+                  </h3>
                   <ReportMap location={report.location} />
+                  <div className="mt-2 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700">
+                    <p className="text-[10px] text-slate-500">Coordinates</p>
+                    <p className="mt-1 break-all text-[11px] text-slate-800 dark:text-slate-200">
+                      {Number.isFinite(report.location?.lat) && Number.isFinite(report.location?.lng)
+                        ? `${report.location.lat.toFixed(5)}, ${report.location.lng.toFixed(5)}`
+                        : "Unavailable"}
+                    </p>
+                  </div>
+                  <div className="mt-3">
+                    <h3 className="text-[10px] font-semibold text-slate-500">Nearby features</h3>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {report.nearBusRoute && (
+                        <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          Bus route
+                        </span>
+                      )}
+                      {report.nearSchoolOrHospital && (
+                        <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          School or hospital
+                        </span>
+                      )}
+                      {!report.nearBusRoute && !report.nearSchoolOrHospital && (
+                        <span className="text-[10px] text-slate-500">None selected</span>
+                      )}
+                    </div>
+                  </div>
                 </div>
+              </div>
+
+              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40 sm:px-5">
+                <p className="flex items-center gap-2 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                  <DashboardIcon className="size-3.5 text-blue-700 dark:text-blue-300" name="bell" />
+                  Report updates
+                </p>
+                <p className="ml-[22px] mt-1 text-[10px] text-slate-500">
+                  Your latest update is shown by the report status. Admin replies are not available yet.
+                </p>
               </div>
             </article>
           ))}
         </section>
       ) : (
-        <section className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
+        <section className="rounded-xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center dark:border-slate-700 dark:bg-slate-900">
           <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-blue-50 text-blue-700">
             <DashboardIcon className="size-6" name="file" />
           </span>

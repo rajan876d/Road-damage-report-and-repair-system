@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { getCurrentUser, logoutUser } from "../../services/auth";
 import DashboardIcon from "../../components/DashboardIcon";
 
@@ -17,6 +17,8 @@ export default function DashboardLayout() {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isReportPage = location.pathname === "/report";
 
   useEffect(() => {
     let isMounted = true;
@@ -67,7 +69,7 @@ export default function DashboardLayout() {
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className={`min-h-screen bg-slate-50 text-slate-900 ${isReportPage ? "report-layout" : ""}`}>
       {isMenuOpen && (
         <button
           aria-label="Close navigation menu"

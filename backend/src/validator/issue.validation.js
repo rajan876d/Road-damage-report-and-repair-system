@@ -17,6 +17,7 @@ const createIssueSchema = z.object({
   ]),
   otherType: z.enum(["zebra_crossing", "traffic_sign", "footpath", "divider"]).optional(),
   description: z.string().optional(),
+  photo: z.string().url().optional(),
   location: z.object({
     lat: z.number().min(27.64).max(27.78),
     lng: z.number().min(85.25).max(85.42),

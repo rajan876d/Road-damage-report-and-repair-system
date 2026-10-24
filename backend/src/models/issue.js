@@ -37,6 +37,7 @@ const issueSchema = new mongoose.Schema(
       enum: ["Pending", "In progress", "Fixed"],
       default: "Pending",
     },
+    score: { type: Number, default: 0 },
     priorityScore: { type: Number, default: 0 },
     fixedAt: { type: Date },
   },

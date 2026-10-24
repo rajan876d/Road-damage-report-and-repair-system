@@ -2,12 +2,14 @@ import express from "express";
 import auth from "../middleware/auth.js";
 import adminOnly from "../middleware/adminOnly.js";
 import validate from "../middleware/validate.js";
+import uploadPhoto from "../middleware/uploadPhoto.js";
 import createIssueSchema from "../validator/issue.validation.js";
 import issuecontroller from "../controllers/issue.controller.js";
 
 
 const router = express.Router();
 
+router.post("/photo", auth, uploadPhoto, issuecontroller.uploadPhoto);
 router.post("/", auth, validate(createIssueSchema), issuecontroller.createIssue);
 router.get("/mine", auth, issuecontroller.getMyReports);
 router.get("/priority", auth, adminOnly, issuecontroller.getPriorityList);

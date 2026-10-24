@@ -20,6 +20,228 @@ body {
   margin: 0;
 }
 
+.report-layout {
+  --report-page: #f1f5f9;
+  --report-shell: #ffffff;
+  --report-card: #ffffff;
+  --report-border: #dbe3ee;
+  --report-heading: #0f172a;
+  --report-text: #334155;
+  --report-muted: #64748b;
+  --report-input: #ffffff;
+  --report-input-border: #cbd5e1;
+  --report-input-text: #0f172a;
+  --report-input-placeholder: #94a3b8;
+  --report-subtle: #f8fafc;
+  background: var(--report-page);
+  color: var(--report-text);
+}
+
+html.dark .report-layout {
+  --report-page: #0b1220;
+  --report-shell: #101a2b;
+  --report-card: #121e31;
+  --report-border: #24334b;
+  --report-heading: #f1f5f9;
+  --report-text: #cbd5e1;
+  --report-muted: #94a3b8;
+  --report-input: #080f1c;
+  --report-input-border: #334155;
+  --report-input-text: #f1f5f9;
+  --report-input-placeholder: #64748b;
+  --report-subtle: #0b1220;
+}
+
+.report-layout aside,
+.report-layout > div > header {
+  border-color: var(--report-border);
+  background-color: var(--report-shell);
+}
+
+.report-layout main {
+  background-color: var(--report-page);
+}
+
+.report-layout footer {
+  border-color: var(--report-border);
+}
+
+.report-layout aside .border-t {
+  border-color: var(--report-border);
+}
+
+.report-layout aside .text-slate-900,
+.report-layout aside .text-slate-800,
+.report-layout > div > header .text-slate-800,
+.report-layout > div > header .text-slate-700 {
+  color: var(--report-heading);
+}
+
+.report-layout aside .text-slate-600,
+.report-layout aside .text-slate-500,
+.report-layout > div > header .text-slate-400 {
+  color: var(--report-muted);
+}
+
+.report-layout aside nav a.bg-blue-50 {
+  background-color: color-mix(in srgb, #2563eb 12%, var(--report-shell));
+  color: #1d4ed8;
+}
+
+html.dark .report-layout aside nav a.bg-blue-50 {
+  color: #dbeafe;
+}
+
+.report-layout aside .bg-blue-100,
+.report-layout > div > header .bg-blue-100 {
+  background-color: color-mix(in srgb, #2563eb 14%, var(--report-shell));
+  color: #1d4ed8;
+}
+
+.report-layout aside nav a:hover,
+.report-layout aside button:hover {
+  background-color: color-mix(in srgb, var(--report-heading) 6%, var(--report-shell));
+}
+
+.report-layout .report-card {
+  border-color: var(--report-border);
+  background-color: var(--report-card);
+}
+
+.report-layout .report-field,
+.report-layout .report-map-search {
+  border-color: var(--report-input-border);
+  background-color: var(--report-input);
+  color: var(--report-input-text);
+}
+
+.report-layout .report-field::placeholder,
+.report-layout .report-map-search::placeholder {
+  color: var(--report-input-placeholder);
+}
+
+.report-layout .report-field:focus,
+.report-layout .report-map-search:focus {
+  border-color: #3b82f6;
+}
+
+.report-layout .report-field option {
+  background-color: var(--report-shell);
+  color: var(--report-heading);
+}
+
+.report-layout .report-choice {
+  border-color: var(--report-border);
+  background-color: var(--report-subtle);
+  color: var(--report-text);
+}
+
+.report-layout .report-choice:hover {
+  border-color: #60a5fa;
+}
+
+.report-layout .report-choice[aria-pressed="true"] {
+  border-color: #3b82f6;
+  background-color: color-mix(in srgb, #3b82f6 14%, var(--report-card));
+  color: #1d4ed8;
+}
+
+html.dark .report-layout .report-choice[aria-pressed="true"] {
+  color: #dbeafe;
+}
+
+.report-layout .report-preview,
+.report-layout .report-status {
+  border-color: var(--report-border);
+  background-color: var(--report-subtle);
+}
+
+.report-layout .report-cancel {
+  border-color: var(--report-border);
+  color: var(--report-text);
+}
+
+.report-layout .report-cancel:hover {
+  background-color: var(--report-subtle);
+}
+
+.report-layout .report-error {
+  border-color: #fecaca;
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+html.dark .report-layout .report-error {
+  border-color: #7f1d1d;
+  background-color: rgb(69 10 10 / 0.7);
+  color: #fecaca;
+}
+
+.report-layout .report-map-results {
+  border-color: var(--report-border);
+  background-color: var(--report-shell);
+}
+
+.report-layout .report-map-result {
+  color: var(--report-text);
+}
+
+.report-layout .report-map-result:hover,
+.report-layout .report-map-result:focus {
+  background-color: var(--report-subtle);
+  color: var(--report-heading);
+}
+
+.report-layout .text-slate-100,
+.report-layout .text-slate-200,
+.report-layout .text-slate-300 {
+  color: var(--report-text);
+}
+
+.report-layout .text-slate-100,
+.report-layout .text-white {
+  color: var(--report-heading);
+}
+
+.report-layout .text-slate-400,
+.report-layout .text-slate-500 {
+  color: var(--report-muted);
+}
+
+.report-layout .text-blue-300 {
+  color: #1d4ed8;
+}
+
+.report-layout .text-blue-100 {
+  color: #1e40af;
+}
+
+html.dark .report-layout .text-blue-300 {
+  color: #93c5fd;
+}
+
+html.dark .report-layout .text-blue-100 {
+  color: #dbeafe;
+}
+
+.report-layout .text-rose-200,
+.report-layout .text-rose-300 {
+  color: #be123c;
+}
+
+html.dark .report-layout .text-rose-200 {
+  color: #fecaca;
+}
+
+html.dark .report-layout .text-rose-300 {
+  color: #fda4af;
+}
+
+.report-layout .report-check {
+  border-color: var(--report-input-border);
+  background-color: var(--report-input);
+}
+
 button,
 input,
 select,

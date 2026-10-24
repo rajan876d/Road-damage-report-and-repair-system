@@ -33,7 +33,7 @@ function FlyToLocation({ location }) {
   return null;
 }
 
-export default function LocationPicker({ onChange }) {
+export default function LocationPicker({ onChange, darkTheme = false }) {
   const [location, setLocation] = useState(null);
   const [mapFocus, setMapFocus] = useState(null);
   const [query, setQuery] = useState("");
@@ -132,7 +132,9 @@ export default function LocationPicker({ onChange }) {
           aria-expanded={isResultsOpen && results.length > 0}
           aria-label="Search for a location in Kathmandu"
           autoComplete="off"
-          className={fieldClassName}
+          className={darkTheme
+            ? "report-map-search min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950/40 px-3.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+            : fieldClassName}
           onChange={(event) => {
             const searchText = event.target.value;
             setQuery(searchText);
@@ -149,19 +151,25 @@ export default function LocationPicker({ onChange }) {
           onKeyDown={(event) => {
             if (event.key === "Escape") setIsResultsOpen(false);
           }}
-          placeholder="Search an area, street, or landmark in Kathmandu"
+          placeholder="Search an area, street, or landmark"
           role="combobox"
           value={query}
         />
         {isResultsOpen && results.length > 0 && (
           <ul
-            className="absolute left-0 right-0 z-[1000] mt-1 max-h-60 w-full min-w-0 max-w-full overflow-x-hidden overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+            className={`report-map-results absolute left-0 right-0 z-[1000] mt-1 max-h-60 w-full min-w-0 max-w-full overflow-x-hidden overflow-y-auto rounded-xl border py-1 shadow-lg ${
+              darkTheme ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white"
+            }`}
             role="listbox"
           >
             {results.map((place) => (
               <li key={place.place_id} role="option" aria-selected="false">
                 <button
-                  className="w-full whitespace-normal break-words px-3.5 py-2.5 text-left text-sm leading-5 text-slate-700 transition hover:bg-blue-50 hover:text-blue-900 focus:bg-blue-50 focus:text-blue-900 focus:outline-none"
+                  className={`report-map-result w-full whitespace-normal break-words px-3.5 py-2.5 text-left text-sm leading-5 transition focus:outline-none ${
+                    darkTheme
+                      ? "text-slate-200 hover:bg-slate-800 hover:text-blue-200 focus:bg-slate-800 focus:text-blue-200"
+                      : "text-slate-700 hover:bg-blue-50 hover:text-blue-900 focus:bg-blue-50 focus:text-blue-900"
+                  }`}
                   onClick={() => handleResultSelect(place)}
                   type="button"
                 >
@@ -173,13 +181,13 @@ export default function LocationPicker({ onChange }) {
         )}
       </div>
       {(isSearching || searchMessage) && (
-        <p className="text-xs text-slate-500" aria-live="polite">
+        <p className={`text-xs ${darkTheme ? "text-slate-400" : "text-slate-500"}`} aria-live="polite">
           {isSearching ? "Searching Kathmandu..." : searchMessage}
         </p>
       )}
       <MapContainer
         center={kathmandu}
-        className="h-80 w-full rounded-xl"
+        className="h-64 w-full rounded-xl"
         maxBounds={kathmanduBounds}
         maxBoundsViscosity={1.0}
         minZoom={12}

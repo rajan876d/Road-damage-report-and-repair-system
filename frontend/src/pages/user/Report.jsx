@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LocationPicker from "../../components/LocationPicker";
-import { createRoadReport } from "../../services/issues";
+import { createRoadReport, uploadRoadPhoto } from "../../services/issues";
 
 const fieldClassName =
-  "mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:bg-slate-50";
-const labelClassName = "block text-sm font-semibold text-slate-700";
+  "report-field mt-2 min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950/40 px-3.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:opacity-60";
+const labelClassName = "block text-sm font-medium text-slate-300";
 const damageTypes = [
   { value: "pothole", label: "Pothole", icon: "pothole" },
   { value: "crack", label: "Road damage", icon: "damage" },
@@ -58,10 +58,20 @@ export default function Report() {
   const [nearSchoolOrHospital, setNearSchoolOrHospital] = useState(false);
   const [damageType, setDamageType] = useState("pothole");
   const [description, setDescription] = useState("");
+  const [photo, setPhoto] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState("");
   const [location, setLocation] = useState(null);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isLocationNameEdited = useRef(false);
+  const photoPreviewRef = useRef("");
+  const photoInputRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!location) return undefined;
@@ -140,9 +150,15 @@ export default function Report() {
       return;
     }
 
+    if (photo && photo.size > 5 * 1024 * 1024) {
+      setError("Choose an image smaller than 5 MB.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
+      const uploadedPhoto = photo ? await uploadRoadPhoto(photo) : null;
       const result = await createRoadReport({
         locationName: locationName.trim(),
         roadType,
@@ -150,6 +166,7 @@ export default function Report() {
         nearSchoolOrHospital,
         damageType,
         description: description.trim(),
+        ...(uploadedPhoto ? { photo: uploadedPhoto.photo } : {}),
         location: { lat: Number(location.lat), lng: Number(location.lng) },
       });
       navigate("/dashboard", {
@@ -163,140 +180,227 @@ export default function Report() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div>
-        <p className="text-xs font-bold tracking-[0.16em] text-blue-700">HELP YOUR COMMUNITY</p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Report road damage</h1>
-        <p className="mt-2 text-sm text-slate-500">Tell us where the damage is and what you noticed.</p>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-5 text-slate-100">
+      <header>
+        <p className="text-xs font-bold tracking-[0.16em] text-blue-300">COMMUNITY PORTAL / REPORT ROAD</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Report road damage</h1>
+        <p className="mt-1 text-sm text-slate-400">Tell us where the damage is and what you noticed. Help make every journey safer.</p>
+      </header>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:p-7">
-        {error && (
-          <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
-            {error}
-          </div>
-        )}
-        <form onSubmit={handleSubmit}>
-          <div className="min-w-0 space-y-5">
-          <label className={labelClassName}>
-            Nearby location or landmark
-            <input
-              className={fieldClassName}
-              maxLength={160}
-              onChange={(event) => {
-                isLocationNameEdited.current = true;
-                setLocationName(event.target.value);
-                setLocationNameStatus("Using your edited location name.");
-              }}
-              placeholder="e.g. beside Patan Hospital"
-              required
-              value={locationName}
-            />
-          </label>
-          <label className={labelClassName}>
-            Road type
-            <select className={fieldClassName} onChange={(event) => setRoadType(event.target.value)} value={roadType}>
-              <option value="Local">Local</option>
-              <option value="Main">Main</option>
-            </select>
-          </label>
-          <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4">
-            <legend className="px-1 text-sm font-semibold text-slate-700">Nearby features</legend>
-            <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-600">
-              <input
-                checked={nearBusRoute}
-                className="size-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
-                onChange={(event) => setNearBusRoute(event.target.checked)}
-                type="checkbox"
-              />
-              Near a bus route
-            </label>
-            <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-600">
-              <input
-                checked={nearSchoolOrHospital}
-                className="size-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
-                onChange={(event) => setNearSchoolOrHospital(event.target.checked)}
-                type="checkbox"
-              />
-              Near a school or hospital
-            </label>
-          </fieldset>
-          <fieldset className="space-y-3">
-            <legend className="text-sm font-semibold text-slate-800">Type</legend>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {damageTypes.map((type) => (
-                <button
-                  aria-pressed={damageType === type.value}
-                  className={`flex min-h-28 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-4 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
-                    damageType === type.value
-                      ? "border-blue-700 bg-blue-50 text-blue-800"
-                      : "border-slate-300 bg-white text-slate-500 hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-800"
-                  }`}
-                  key={type.value}
-                  onClick={() => {
-                    setDamageType(type.value);
+      <div className="report-card flex gap-3 rounded-lg border border-[#24334b] bg-[#121e31] px-4 py-3 text-xs leading-5 text-slate-300">
+        <svg aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+          <circle cx="12" cy="12" r="9" />
+          <path strokeLinecap="round" d="M12 11v5m0-8h.01" />
+        </svg>
+        <p>Fields marked * are required. Add a precise map location so the road issue can be found.</p>
+      </div>
+      {error && (
+        <div className="report-error rounded-lg border border-rose-900 bg-rose-950/60 px-4 py-3 text-sm text-rose-200" role="alert">
+          {error}
+        </div>
+      )}
+
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <div className="grid items-start gap-4 xl:grid-cols-[1.15fr_0.95fr]">
+          <div className="space-y-4">
+            <section className="report-card space-y-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:p-5">
+              <div>
+                <h2 className="text-base font-semibold text-slate-100">1. Describe the issue</h2>
+                <p className="mt-1 text-xs text-slate-400">Choose the type of damage and add helpful details.</p>
+              </div>
+              <fieldset className="space-y-2">
+                <legend className={`${labelClassName} text-xs`}>Damage type *</legend>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {damageTypes.map((type) => (
+                    <button
+                      aria-pressed={damageType === type.value}
+                      className="report-choice flex min-h-[72px] min-w-0 items-center justify-center gap-2 rounded-lg border px-2 py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                      key={type.value}
+                      onClick={() => setDamageType(type.value)}
+                      type="button"
+                    >
+                      <ReportTypeIcon name={type.icon} />
+                      <span className="text-xs font-semibold">{type.label}</span>
+                      {damageType === type.value && <span aria-hidden="true" className="text-blue-300">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <label className={labelClassName}>
+                Description <span className="font-normal text-slate-500">(optional)</span>
+                <textarea
+                  className={`${fieldClassName} min-h-24 resize-y py-3`}
+                  maxLength={1000}
+                  onChange={(event) => setDescription(event.target.value)}
+                  placeholder="Describe the damage or nearby landmarks"
+                  value={description}
+                />
+              </label>
+              <p className="-mt-2 text-xs text-slate-500">Include what you noticed and how it affects people using the road.</p>
+            </section>
+
+            <section className="report-card space-y-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:p-5">
+              <div>
+                <h2 className="text-base font-semibold text-slate-100">2. Add road details</h2>
+                <p className="mt-1 text-xs text-slate-400">These details help put the issue in context.</p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px]">
+                <label className={labelClassName}>
+                  Nearby location or landmark *
+                  <input
+                    className={fieldClassName}
+                    maxLength={160}
+                    onChange={(event) => {
+                      isLocationNameEdited.current = true;
+                      setLocationName(event.target.value);
+                      setLocationNameStatus("Using your edited location name.");
+                    }}
+                    placeholder="e.g. beside Patan Hospital"
+                    required
+                    value={locationName}
+                  />
+                </label>
+                <label className={labelClassName}>
+                  Road type *
+                  <select className={fieldClassName} onChange={(event) => setRoadType(event.target.value)} value={roadType}>
+                    <option value="Local">Local</option>
+                    <option value="Main">Main</option>
+                  </select>
+                </label>
+              </div>
+              <fieldset className="space-y-2">
+                <legend className="text-xs font-semibold text-slate-300">Nearby features (optional)</legend>
+                <p className="text-xs text-slate-500">Select all that apply.</p>
+                <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                  <input
+                    checked={nearBusRoute}
+                    className="report-check size-4 rounded border-slate-600 bg-slate-950 text-blue-500 focus:ring-blue-500"
+                    onChange={(event) => setNearBusRoute(event.target.checked)}
+                    type="checkbox"
+                  />
+                  Near a bus route
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                  <input
+                    checked={nearSchoolOrHospital}
+                    className="report-check size-4 rounded border-slate-600 bg-slate-950 text-blue-500 focus:ring-blue-500"
+                    onChange={(event) => setNearSchoolOrHospital(event.target.checked)}
+                    type="checkbox"
+                  />
+                  Near a school or hospital
+                </label>
+              </fieldset>
+              <div className="space-y-2">
+                <label className={labelClassName} htmlFor="damage-photo">
+                  Photo of damage <span className="font-normal text-slate-500">(optional, up to 5 MB)</span>
+                </label>
+                <input
+                  accept="image/jpeg,image/png,image/webp"
+                  className={`${fieldClassName} file:mr-3 file:rounded-md file:border-0 file:bg-blue-500/15 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-200`}
+                  disabled={isSubmitting}
+                  id="damage-photo"
+                  ref={photoInputRef}
+                  onChange={(event) => {
+                    const selectedPhoto = event.target.files?.[0] || null;
+                    if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+                    photoPreviewRef.current = selectedPhoto ? URL.createObjectURL(selectedPhoto) : "";
+                    setPhotoPreview(photoPreviewRef.current);
+                    setPhoto(selectedPhoto);
+                    setError("");
                   }}
-                  type="button"
-                >
-                  <ReportTypeIcon name={type.icon} />
-                  <span className="text-sm font-semibold">{type.label}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <label className={labelClassName}>
-            Description <span className="font-normal text-slate-400">(optional)</span>
-            <textarea
-              className={`${fieldClassName} min-h-28 resize-y py-3`}
-              maxLength={1000}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Describe the damage or nearby landmarks"
-              value={description}
-            />
-          </label>
-          <section aria-labelledby="location-picker-title" className="space-y-2">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-700" id="location-picker-title">
-                Location on map
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Click the map to mark where the road damage is located.
-              </p>
-            </div>
-            <LocationPicker
-              onChange={(coordinates) => {
-                setLocation(coordinates);
-                isLocationNameEdited.current = false;
-                setLocationName(`Location near ${coordinates.lat.toFixed(5)}, ${coordinates.lng.toFixed(5)}`);
-                setLocationNameStatus("Looking up the selected area's name...");
-                setError("");
-              }}
-            />
-            {locationNameStatus && (
-              <p className="text-xs text-slate-500" aria-live="polite">{locationNameStatus}</p>
-            )}
-            {location ? (
-              <p className="text-xs text-slate-500" aria-live="polite">
-                Selected coordinates: {location.lat.toFixed(6)}, {location.lng.toFixed(6)}
-              </p>
-            ) : (
-              <p className="text-xs text-slate-500">No location selected.</p>
-            )}
-          </section>
-          <button
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60"
-            disabled={
-              isSubmitting ||
-              !locationName.trim() ||
-              !location
-            }
-            type="submit"
-          >
-            {isSubmitting ? "Submitting report..." : "Submit report"}
-          </button>
+                  type="file"
+                />
+                {photoPreview && (
+                  <div className="report-preview flex items-start gap-3 rounded-lg border border-slate-700 p-2">
+                    <img alt="Preview of the selected road damage" className="max-h-24 min-w-0 flex-1 rounded-md object-cover" src={photoPreview} />
+                    <button
+                      className="shrink-0 px-2 py-1 text-xs font-semibold text-rose-300 hover:text-rose-200 disabled:opacity-60"
+                      disabled={isSubmitting}
+                      onClick={() => {
+                        if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+                        photoPreviewRef.current = "";
+                        setPhotoPreview("");
+                        setPhoto(null);
+                        if (photoInputRef.current) photoInputRef.current.value = "";
+                      }}
+                      type="button"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
-        </form>
-      </section>
+
+          <section aria-labelledby="location-picker-title" className="report-card space-y-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:p-5">
+            <div>
+              <h2 className="text-base font-semibold text-slate-100" id="location-picker-title">3. Pin the location</h2>
+              <p className="mt-1 text-xs text-slate-400">Search Kathmandu, then click the map where the damage is located.</p>
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-slate-300">Location on map *</p>
+              <LocationPicker
+                darkTheme
+                onChange={(coordinates) => {
+                  setLocation(coordinates);
+                  isLocationNameEdited.current = false;
+                  setLocationName(`Location near ${coordinates.lat.toFixed(5)}, ${coordinates.lng.toFixed(5)}`);
+                  setLocationNameStatus("Looking up the selected area's name...");
+                  setError("");
+                }}
+              />
+              {locationNameStatus && (
+                <p className="text-xs text-slate-400" aria-live="polite">{locationNameStatus}</p>
+              )}
+            </div>
+            <div className="report-status flex items-start gap-3 rounded-lg border border-slate-700 bg-slate-950/30 px-3 py-3">
+              <svg aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              <div aria-live="polite">
+                <p className="text-xs font-semibold text-slate-200">
+                  {location ? "Location selected" : "No location selected"}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  {location
+                    ? `${location.lat.toFixed(6)}, ${location.lng.toFixed(6)}`
+                    : "Place a pin on the map to add coordinates to your report."}
+                </p>
+              </div>
+            </div>
+            <p className="text-xs leading-5 text-slate-400">
+              Pin the damaged section of road, not your current location, unless you are at the site.
+            </p>
+          </section>
+        </div>
+
+        <section className="report-card flex flex-col gap-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-100">Ready to send your report?</h2>
+            <p className="mt-1 text-xs text-slate-400">Choose a map location and review your details before submitting.</p>
+          </div>
+          <div className="flex items-center gap-2 sm:shrink-0">
+            <button
+              className="report-cancel min-h-10 rounded-lg border border-slate-700 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-800"
+              onClick={() => navigate("/dashboard")}
+              type="button"
+            >
+              Cancel
+            </button>
+            <button
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={isSubmitting || !locationName.trim() || !location}
+              type="submit"
+            >
+              {isSubmitting
+                ? photo ? "Uploading photo and submitting..." : "Submitting report..."
+                : "Submit report"}
+            </button>
+          </div>
+        </section>
+      </form>
     </div>
   );
 }

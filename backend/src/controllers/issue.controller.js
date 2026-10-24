@@ -1,14 +1,45 @@
 import issueService from "../services/issue.service.js";
+import cloudinaryService from "../services/cloudinary.service.js";
 
- const createIssue = async (req, res) => {
+const createIssue = async (req, res) => {
   try {
     const { issue, merged } = await issueService.createIssue(req.user.id, req.body);
     res.status(merged ? 200 : 201).json({
       message: merged ? "Added to an existing report" : "Report created",
       issue,
+      merged,
     });
   } catch (err) {
     res.status(400).json({ message: err.message });
+  }
+};
+
+const uploadPhoto = async (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ message: "Choose an image to upload." });
+    return;
+  }
+
+  try {
+    const photo = await cloudinaryService.uploadPhoto(req.file);
+    res.status(201).json({ photo });
+  } catch (err) {
+    const providerStatus = Number(err.http_code);
+    const providerMessage =
+      err.code === "CLOUDINARY_NOT_CONFIGURED"
+        ? err.message
+        : providerStatus === 401 || providerStatus === 403
+          ? "Cloudinary rejected the credentials. Verify the cloud name, API key, and API secret in backend/.env."
+          : "Cloudinary could not store the image. Check the backend log for the provider error.";
+
+    console.error("Cloudinary photo upload failed:", {
+      code: err.code || "CLOUDINARY_UPLOAD_FAILED",
+      httpCode: Number.isInteger(providerStatus) ? providerStatus : undefined,
+      message: err.message,
+    });
+    res.status(err.code === "CLOUDINARY_NOT_CONFIGURED" ? 500 : 502).json({
+      message: providerMessage,
+    });
   }
 };
 
@@ -30,4 +61,4 @@ const getMyReports = async (req, res) => {
   }
 };
 
-export default { createIssue, getMyReports, getPriorityList };
+export default { createIssue, getMyReports, getPriorityList, uploadPhoto };
