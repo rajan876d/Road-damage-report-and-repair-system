@@ -52,6 +52,20 @@ const getPriorityList = async (req, res) => {
   }
 };
 
+const updateIssueStatus = async (req, res) => {
+  try {
+    const issue = await issueService.updateIssueStatus(
+      req.params.id,
+      req.body.status,
+      req.body.rejectionReason ?? "",
+    );
+    res.status(200).json(issue);
+  } catch (err) {
+    const status = err.message === "Issue not found" ? 404 : 400;
+    res.status(status).json({ message: err.message });
+  }
+};
+
 const getMyReports = async (req, res) => {
   try {
     const reports = await issueService.getMyReports(req.user.id);
@@ -61,4 +75,10 @@ const getMyReports = async (req, res) => {
   }
 };
 
-export default { createIssue, getMyReports, getPriorityList, uploadPhoto };
+export default {
+  createIssue,
+  getMyReports,
+  getPriorityList,
+  updateIssueStatus,
+  uploadPhoto,
+};

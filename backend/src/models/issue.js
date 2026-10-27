@@ -34,12 +34,20 @@ const issueSchema = new mongoose.Schema(
     reportCount: { type: Number, default: 1 },
     status: {
       type: String,
-      enum: ["Pending", "In progress", "Fixed"],
+      enum: ["Pending", "In progress", "Fixed", "Invalid"],
       default: "Pending",
     },
+    rejectionReason: { type: String, default: "", trim: true, maxlength: 500 },
+    reappeared: { type: Boolean, default: false },
+    previousIssue: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Issue",
+      default: null,
+    },
+    reappearCount: { type: Number, default: 0 },
     score: { type: Number, default: 0 },
     priorityScore: { type: Number, default: 0 },
-    fixedAt: { type: Date },
+    fixedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

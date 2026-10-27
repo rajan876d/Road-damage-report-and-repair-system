@@ -180,6 +180,17 @@ export default function MyReports() {
                     </div>
                   ) : null}
 
+                  {report.status === "Invalid" && report.rejectionReason && (
+                    <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 dark:border-rose-900 dark:bg-rose-950/40">
+                      <h3 className="text-[11px] font-semibold text-rose-800 dark:text-rose-200">
+                        Rejection reason
+                      </h3>
+                      <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-rose-700 dark:text-rose-300">
+                        {report.rejectionReason}
+                      </p>
+                    </div>
+                  )}
+
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
                     <div>
                       <dt className="text-[10px] text-slate-500">Submitted</dt>
@@ -263,7 +274,7 @@ export default function MyReports() {
                   Report updates
                 </p>
                 <p className="ml-[22px] mt-1 text-[10px] text-slate-500">
-                  Your latest update is shown by the report status. Admin replies are not available yet.
+                  Your latest update is shown by the report status. Any rejection reason appears with the report details.
                 </p>
               </div>
             </article>

@@ -35,5 +35,8 @@ export const calculateScore = (issue, weights) => {
     weights.reportCount * reportCount +
     weights.age * age;
 
-  return Math.round(score * 100);
+  const reappearanceBonus =
+    (issue.reappearCount ?? 0) * (weights.reappearCount ?? 1);
+
+  return Math.min(100, Math.round(score * 100 + reappearanceBonus));
 };

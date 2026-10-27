@@ -2,10 +2,16 @@ import { useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import reportMarkerIcon from "../../components/reportMarker";
 import "leaflet/dist/leaflet.css";
-import { getPriorityList } from "../../services/issues";
+import { getPriorityList, updateIssueStatus } from "../../services/issues";
 
 const formatDate = (date) =>
   date ? new Date(date).toLocaleString() : "Date unavailable";
+
+const getDaysSince = (date) => {
+  const fixedAt = new Date(date);
+  if (!date || !Number.isFinite(fixedAt.getTime())) return null;
+  return Math.max(0, Math.floor((Date.now() - fixedAt.getTime()) / 86400000));
+};
 
 const DAMAGE_TYPE_LABELS = {
   waterlogging: "Water logging",
@@ -48,9 +54,13 @@ function IssueLocationMap({ location }) {
 export default function AdminManagement() {
   const [issues, setIssues] = useState([]);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("All");
   const [expandedMaps, setExpandedMaps] = useState(() => new Set());
+  const [updatingIssue, setUpdatingIssue] = useState(null);
+  const [rejectingIssue, setRejectingIssue] = useState(null);
+  const [rejectionReason, setRejectionReason] = useState("");
 
   useEffect(() => {
     let isMounted = true;
@@ -105,6 +115,28 @@ export default function AdminManagement() {
     });
   };
 
+  const reviewIssue = async (issueId, status, reason = "") => {
+    setError("");
+    setNotice("");
+    setUpdatingIssue(issueId);
+
+    try {
+      await updateIssueStatus(issueId, status, reason);
+      if (status === "Invalid") {
+        setIssues((current) => current.filter((issue) => issue._id !== issueId));
+        setRejectingIssue(null);
+        setRejectionReason("");
+        setNotice("Report rejected as invalid.");
+      } else {
+        setNotice("Report accepted. Its status remains Pending until work begins.");
+      }
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to update report.");
+    } finally {
+      setUpdatingIssue(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -151,6 +183,11 @@ export default function AdminManagement() {
           {error}
         </div>
       )}
+      {notice && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
+          {notice}
+        </div>
+      )}
 
       {isLoading ? (
         <div aria-live="polite" className="rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center text-sm font-medium text-slate-500">
@@ -184,6 +221,7 @@ export default function AdminManagement() {
                 const score = issue.score ?? issue.priorityScore ?? 0;
                 const scoreWidth = Math.max(0, Math.min(100, score));
                 const mapExpanded = expandedMaps.has(issue._id);
+                const previousFixDays = getDaysSince(issue.previousIssue?.fixedAt);
 
                 return (
                   <article
@@ -214,6 +252,11 @@ export default function AdminManagement() {
                               <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${issue.status === "Pending" ? "bg-amber-100 text-amber-900" : "bg-sky-100 text-sky-900"}`}>
                                 {issue.status}
                               </span>
+                              {issue.reappeared && (
+                                <span className="rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-semibold text-violet-900">
+                                  Reappeared · {issue.reappearCount ?? 0}
+                                </span>
+                              )}
                             </div>
                             <p className="mt-1.5 truncate text-sm font-medium text-slate-700">
                               {issue.locationName || "Location not provided"}
@@ -221,6 +264,14 @@ export default function AdminManagement() {
                           </div>
                           <p className="text-xs text-slate-500">Reported {formatDate(issue.createdAt)}</p>
                         </div>
+
+                        {issue.reappeared && (
+                          <p className="mt-3 rounded-xl border border-violet-100 bg-violet-50 px-3 py-2 text-xs text-violet-900">
+                            Previous fix: {formatDate(issue.previousIssue?.fixedAt)}
+                            {previousFixDays !== null &&
+                              ` · ${previousFixDays} ${previousFixDays === 1 ? "day" : "days"} since fix`}
+                          </p>
+                        )}
 
                         {issue.description && (
                           <p className="mt-3 line-clamp-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
@@ -281,6 +332,67 @@ export default function AdminManagement() {
                             {mapExpanded ? "Hide map" : "View map"}
                           </button>
                         </div>
+
+                        {issue.status === "Pending" && (
+                          <div className="mt-4 flex justify-end gap-2 border-t border-slate-100 pt-3">
+                            {rejectingIssue === issue._id ? (
+                              <div className="w-full space-y-2">
+                                <label className="block text-xs font-semibold text-slate-700" htmlFor={`rejection-reason-${issue._id}`}>
+                                  Rejection reason <span className="font-normal text-slate-500">(optional)</span>
+                                </label>
+                                <textarea
+                                  className="min-h-20 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-rose-300 focus:ring-2 focus:ring-rose-100"
+                                  id={`rejection-reason-${issue._id}`}
+                                  maxLength={500}
+                                  onChange={(event) => setRejectionReason(event.target.value)}
+                                  placeholder="Briefly explain why this report is being rejected"
+                                  value={rejectionReason}
+                                />
+                                <div className="flex justify-end gap-2">
+                                  <button
+                                    className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60"
+                                    disabled={updatingIssue === issue._id}
+                                    onClick={() => {
+                                      setRejectingIssue(null);
+                                      setRejectionReason("");
+                                    }}
+                                    type="button"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    className="min-h-9 rounded-lg bg-rose-700 px-3 text-xs font-semibold text-white transition hover:bg-rose-800 disabled:cursor-wait disabled:opacity-60"
+                                    disabled={updatingIssue === issue._id}
+                                    onClick={() => reviewIssue(issue._id, "Invalid", rejectionReason)}
+                                    type="button"
+                                  >
+                                    {updatingIssue === issue._id ? "Rejecting..." : "Confirm reject"}
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <button
+                                className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60"
+                                disabled={updatingIssue === issue._id}
+                                onClick={() => {
+                                  setRejectingIssue(issue._id);
+                                  setRejectionReason("");
+                                }}
+                                type="button"
+                              >
+                                Reject
+                              </button>
+                            )}
+                            <button
+                              className="min-h-9 rounded-lg bg-indigo-700 px-3 text-xs font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-wait disabled:opacity-60"
+                              disabled={updatingIssue === issue._id}
+                              onClick={() => reviewIssue(issue._id, "Pending")}
+                              type="button"
+                            >
+                              {updatingIssue === issue._id ? "Updating..." : "Accept"}
+                            </button>
+                          </div>
+                        )}
 
                         {mapExpanded && (
                           <div className="mt-3 border-t border-slate-100 pt-1">
