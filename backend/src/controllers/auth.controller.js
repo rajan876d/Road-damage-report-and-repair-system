@@ -40,6 +40,29 @@ const me = async (req, res) => {
   }
 };
 
+const getUsers = async (_req, res) => {
+  try {
+    res.json(await authServices.getUsers());
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const deleteUser = async (req, res) => {
+  try {
+    await authServices.deleteUser(req.params.userId, req.user.id);
+    res.json({ message: "User deleted successfully." });
+  } catch (error) {
+    const statusByCode = {
+      CANNOT_DELETE_SELF: 403,
+      INVALID_USER_ID: 400,
+      LAST_ADMIN: 409,
+      USER_NOT_FOUND: 404,
+    };
+    res.status(statusByCode[error.code] || 400).json({ message: error.message });
+  }
+};
+
 const updateProfile = async (req, res) => {
   try {
     res.json(await authServices.updateProfile(req.user.id, req.body));
@@ -66,4 +89,4 @@ const logout = (req, res) => {
   res.json({ message: "Logged out" });
 };
 
-export default { login, register, me, updateProfile, updatePassword, logout };
+export default { login, register, me, getUsers, deleteUser, updateProfile, updatePassword, logout };

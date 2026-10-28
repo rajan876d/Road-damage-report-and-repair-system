@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 
 const publicUser = (user) => ({
   _id: user._id,
@@ -42,6 +43,43 @@ const getMe = async (id) => {
   return publicUser(user);
 }; 
 
+const getUsers = async () => {
+  const users = await User.find().select("name email role createdAt").sort({ createdAt: -1 }).lean();
+  return users;
+};
+
+const deleteUser = async (userId, adminId) => {
+  if (!mongoose.isValidObjectId(userId)) {
+    const error = new Error("Invalid user ID.");
+    error.code = "INVALID_USER_ID";
+    throw error;
+  }
+
+  if (String(userId) === String(adminId)) {
+    const error = new Error("You cannot delete your own account.");
+    error.code = "CANNOT_DELETE_SELF";
+    throw error;
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    const error = new Error("User not found.");
+    error.code = "USER_NOT_FOUND";
+    throw error;
+  }
+
+  if (user.role === "admin") {
+    const adminCount = await User.countDocuments({ role: "admin" });
+    if (adminCount <= 1) {
+      const error = new Error("The last administrator account cannot be deleted.");
+      error.code = "LAST_ADMIN";
+      throw error;
+    }
+  }
+
+  await user.deleteOne();
+};
+
 const updateProfile = async (id, input) => {
   const emailOwner = await User.findOne({
     email: input.email,
@@ -74,4 +112,4 @@ const updatePassword = async (id, input) => {
   return { message: "Password updated successfully" };
 };
 
-export default { login, register, getMe, updateProfile, updatePassword };
+export default { login, register, getMe, getUsers, deleteUser, updateProfile, updatePassword };

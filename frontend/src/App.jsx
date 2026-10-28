@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminManagement from "./pages/admin/AdminManagement";
+import AdminUsers from "./pages/admin/AdminUsers";
 import DashboardLayout from "./pages/user/Dashboard";
 import DashboardHome from "./pages/user/DashboardHome";
 import Login from "./pages/auth/Login";
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminManagement />} />
+          <Route path="users" element={<AdminUsers />} />
         </Route>
         <Route element={<DashboardLayout />}>
           <Route index element={<Navigate replace to="/dashboard" />} />

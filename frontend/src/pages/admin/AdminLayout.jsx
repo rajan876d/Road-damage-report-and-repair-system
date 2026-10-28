@@ -2,7 +2,7 @@
 
 // This React Router app does not require a "use client" directive for hooks.
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import DashboardIcon from "../../components/DashboardIcon";
 import { getCurrentUser, logoutUser } from "../../services/auth";
 
@@ -13,6 +13,8 @@ export default function AdminLayout() {
   const [isLoading, setIsLoading] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isManagingUsers = location.pathname.startsWith("/admin/users");
 
   useEffect(() => {
     let isMounted = true;
@@ -114,6 +116,14 @@ export default function AdminLayout() {
             <DashboardIcon className="size-5 shrink-0" name="grid" />
             <span>Review reports</span>
           </NavLink>
+          <NavLink
+            className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition ${isActive ? "bg-indigo-50 text-indigo-800" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100"}`}
+            onClick={() => setIsMenuOpen(false)}
+            to="/admin/users"
+          >
+            <DashboardIcon className="size-5 shrink-0" name="user" />
+            <span>Manage users</span>
+          </NavLink>
         </nav>
 
         <div className="mt-auto border-t border-slate-100 pt-4">
@@ -152,7 +162,7 @@ export default function AdminLayout() {
             </button>
             <div>
               <p className="text-xs font-medium text-slate-400">Road Care / Admin</p>
-              <p className="mt-1 text-sm font-bold text-slate-800">Report review</p>
+              <p className="mt-1 text-sm font-bold text-slate-800">{isManagingUsers ? "Manage users" : "Report review"}</p>
             </div>
           </div>
           <span className="hidden items-center gap-2 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 sm:inline-flex">
