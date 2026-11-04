@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { getCurrentUser, logoutUser } from "../../services/auth";
 import DashboardIcon from "../../components/DashboardIcon";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 const navigation = [
-  { to: "/dashboard", label: "Dashboard", icon: "grid", end: true },
   { to: "/report", label: "Report road", icon: "pin" },
   { to: "/my-reports", label: "My Reports", icon: "file" },
   { to: "/notifications", label: "Notifications", icon: "bell" },
@@ -15,6 +15,7 @@ export default function DashboardLayout() {
   const [user, setUser] = useState(null);
   const [error, setError] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -47,7 +48,13 @@ export default function DashboardLayout() {
     };
   }, [navigate]);
 
+  const requestLogout = () => {
+    if (isSigningOut) return;
+    setIsLogoutDialogOpen(true);
+  };
+
   const handleLogout = async () => {
+    setIsLogoutDialogOpen(false);
     if (isSigningOut) return;
 
     setIsSigningOut(true);
@@ -87,7 +94,7 @@ export default function DashboardLayout() {
         <NavLink
           className="mb-9 flex items-center gap-3 rounded-xl px-2 py-1"
           onClick={closeMenu}
-          to="/dashboard"
+          to="/report"
         >
           <span className="grid size-11 place-items-center rounded-xl bg-blue-700 text-white shadow-sm shadow-blue-900/20">
             <DashboardIcon className="size-6" name="pin" />
@@ -144,7 +151,7 @@ export default function DashboardLayout() {
           <button
             className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-600 transition hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950 dark:hover:text-rose-300 disabled:cursor-wait disabled:opacity-60"
             disabled={isSigningOut}
-            onClick={handleLogout}
+            onClick={requestLogout}
             type="button"
           >
             <DashboardIcon className="size-5" name="logout" />
@@ -152,6 +159,13 @@ export default function DashboardLayout() {
           </button>
         </div>
       </aside>
+      <ConfirmDialog
+        isOpen={isLogoutDialogOpen}
+        message="You will need to sign in again to access your reports and account."
+        onCancel={() => setIsLogoutDialogOpen(false)}
+        onConfirm={handleLogout}
+        title="Sign out of Road Care?"
+      />
 
       <div className="min-h-screen md:pl-72">
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-7">

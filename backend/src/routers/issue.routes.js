@@ -13,5 +13,6 @@ router.post("/photo", auth, uploadPhoto, issuecontroller.uploadPhoto);
 router.post("/", auth, validate(createIssueSchema), issuecontroller.createIssue);
 router.get("/mine", auth, issuecontroller.getMyReports);
 router.get("/priority", auth, adminOnly, issuecontroller.getPriorityList);
+router.get("/completed", auth, adminOnly, issuecontroller.getCompletedIssues);
 router.patch("/:id/status", auth, adminOnly, issuecontroller.updateIssueStatus);
 export default router;

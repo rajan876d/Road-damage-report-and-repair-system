@@ -52,12 +52,22 @@ const getPriorityList = async (req, res) => {
   }
 };
 
+const getCompletedIssues = async (req, res) => {
+  try {
+    const list = await issueService.getCompletedIssues();
+    res.status(200).json(list);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
+
 const updateIssueStatus = async (req, res) => {
   try {
     const issue = await issueService.updateIssueStatus(
       req.params.id,
       req.body.status,
       req.body.rejectionReason ?? "",
+      req.body.completionPhoto ?? "",
     );
     res.status(200).json(issue);
   } catch (err) {
@@ -77,6 +87,7 @@ const getMyReports = async (req, res) => {
 
 export default {
   createIssue,
+  getCompletedIssues,
   getMyReports,
   getPriorityList,
   updateIssueStatus,

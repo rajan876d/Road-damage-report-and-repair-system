@@ -4,17 +4,20 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import DashboardIcon from "../../components/DashboardIcon";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import { getCurrentUser, logoutUser } from "../../services/auth";
 
 export default function AdminLayout() {
   const [user, setUser] = useState(null);
   const [error, setError] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const isManagingUsers = location.pathname.startsWith("/admin/users");
+  const isViewingCompleted = location.pathname.startsWith("/admin/completed");
 
   useEffect(() => {
     let isMounted = true;
@@ -23,7 +26,7 @@ export default function AdminLayout() {
       .then((currentUser) => {
         if (!isMounted) return;
         if (currentUser.role !== "admin") {
-          navigate("/dashboard", { replace: true });
+          navigate("/report", { replace: true });
           return;
         }
         setUser(currentUser);
@@ -50,7 +53,13 @@ export default function AdminLayout() {
     };
   }, [navigate]);
 
+  const requestLogout = () => {
+    if (isSigningOut) return;
+    setIsLogoutDialogOpen(true);
+  };
+
   const handleLogout = async () => {
+    setIsLogoutDialogOpen(false);
     if (isSigningOut) return;
 
     setIsSigningOut(true);
@@ -119,6 +128,14 @@ export default function AdminLayout() {
           <NavLink
             className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition ${isActive ? "bg-indigo-50 text-indigo-800" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100"}`}
             onClick={() => setIsMenuOpen(false)}
+            to="/admin/completed"
+          >
+            <DashboardIcon className="size-5 shrink-0" name="check" />
+            <span>Completed work</span>
+          </NavLink>
+          <NavLink
+            className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition ${isActive ? "bg-indigo-50 text-indigo-800" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100"}`}
+            onClick={() => setIsMenuOpen(false)}
             to="/admin/users"
           >
             <DashboardIcon className="size-5 shrink-0" name="user" />
@@ -139,7 +156,7 @@ export default function AdminLayout() {
           <button
             className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-600 transition hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950 dark:hover:text-rose-300 disabled:cursor-wait disabled:opacity-60"
             disabled={isSigningOut}
-            onClick={handleLogout}
+            onClick={requestLogout}
             type="button"
           >
             <DashboardIcon className="size-5" name="logout" />
@@ -147,6 +164,13 @@ export default function AdminLayout() {
           </button>
         </div>
       </aside>
+      <ConfirmDialog
+        isOpen={isLogoutDialogOpen}
+        message="You will need to sign in again to access the administration workspace."
+        onCancel={() => setIsLogoutDialogOpen(false)}
+        onConfirm={handleLogout}
+        title="Sign out of Road Care?"
+      />
 
       <div className="min-h-screen md:pl-72">
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-7">
@@ -162,7 +186,9 @@ export default function AdminLayout() {
             </button>
             <div>
               <p className="text-xs font-medium text-slate-400">Road Care / Admin</p>
-              <p className="mt-1 text-sm font-bold text-slate-800">{isManagingUsers ? "Manage users" : "Report review"}</p>
+              <p className="mt-1 text-sm font-bold text-slate-800">
+                {isManagingUsers ? "Manage users" : isViewingCompleted ? "Completed work" : "Report review"}
+              </p>
             </div>
           </div>
           <span className="hidden items-center gap-2 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 sm:inline-flex">

@@ -11,13 +11,21 @@ const readResponse = async (response) => {
 export const getPriorityList = async () =>
   readResponse(await fetch("/api/issues/priority", { credentials: "include" }));
 
-export const updateIssueStatus = async (issueId, status, rejectionReason = "") =>
+export const getCompletedIssues = async () =>
+  readResponse(await fetch("/api/issues/completed", { credentials: "include" }));
+
+export const updateIssueStatus = async (
+  issueId,
+  status,
+  rejectionReason = "",
+  completionPhoto = "",
+) =>
   readResponse(
     await fetch(`/api/issues/${issueId}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ status, rejectionReason }),
+      body: JSON.stringify({ status, rejectionReason, completionPhoto }),
     }),
   );
 

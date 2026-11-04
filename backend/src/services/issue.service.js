@@ -71,7 +71,17 @@ const getPriorityList = async () => {
     .sort((a, b) => b.score - a.score);
 };
 
-const updateIssueStatus = async (issueId, status, rejectionReason = "") => {
+const getCompletedIssues = async () =>
+  Issue.find({ status: "Fixed" })
+    .sort({ fixedAt: -1, updatedAt: -1 })
+    .lean();
+
+const updateIssueStatus = async (
+  issueId,
+  status,
+  rejectionReason = "",
+  completionPhoto = "",
+) => {
   const allowedStatuses = ["Pending", "In progress", "Fixed", "Invalid"];
   if (!allowedStatuses.includes(status)) {
     throw new Error("Invalid issue status");
@@ -79,13 +89,20 @@ const updateIssueStatus = async (issueId, status, rejectionReason = "") => {
   if (typeof rejectionReason !== "string" || rejectionReason.length > 500) {
     throw new Error("Rejection reason must be 500 characters or fewer");
   }
+  if (typeof completionPhoto !== "string") {
+    throw new Error("Completion photo must be a URL");
+  }
+  if (completionPhoto && !/^https?:\/\/\S+$/i.test(completionPhoto)) {
+    throw new Error("Completion photo must be a valid URL");
+  }
 
   const update = {
     status,
     rejectionReason: status === "Invalid" ? rejectionReason.trim() : "",
+    completionPhoto: status === "Fixed" ? completionPhoto : "",
   };
   if (status === "Fixed") update.fixedAt = new Date();
-  if (status === "Pending") update.fixedAt = null;
+  if (status !== "Fixed") update.fixedAt = null;
 
   const issue = await Issue.findByIdAndUpdate(issueId, update, {
     new: true,
@@ -98,6 +115,7 @@ const updateIssueStatus = async (issueId, status, rejectionReason = "") => {
 
 export default {
   createIssue,
+  getCompletedIssues,
   getMyReports,
   getPriorityList,
   updateIssueStatus,

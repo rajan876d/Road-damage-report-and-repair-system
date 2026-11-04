@@ -542,6 +542,60 @@ html.dark .form-field input {
   color: #f1f5f9;
 }
 
+.password-input {
+  position: relative;
+}
+
+.password-input input {
+  padding-right: 46px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  place-items: center;
+  transform: translateY(-50%);
+  background: transparent;
+  color: #62768b;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: #eaf3fb;
+  color: #155f9d;
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid #155f9d;
+  outline-offset: 1px;
+}
+
+.password-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+html.dark .password-toggle {
+  color: #94a3b8;
+}
+
+html.dark .password-toggle:hover {
+  background: #334155;
+  color: #bfdbfe;
+}
+
 .form-field input::placeholder {
   color: #9aaabd;
 }

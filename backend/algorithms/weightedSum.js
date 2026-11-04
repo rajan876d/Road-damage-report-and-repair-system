@@ -1,7 +1,3 @@
-// ALGORITHM 2: Weighted Sum Model (WSM)
-// Job: give each issue a score from 0 to 100. Higher score = repair first.
-// Runs every time an issue is created or changed. Weights come from AHP.
-
 const SEVERITY = {
   pothole: 1,
   crack: 0.6,
@@ -13,9 +9,7 @@ const SEVERITY = {
   other: 0.3,
 };
 
-// weights = { severity, roadImportance, reportCount, age }  (add up to 1)
 export const calculateScore = (issue, weights) => {
-  // every value is changed to 0..1, so no part is unfairly big
   const severity = SEVERITY[issue.damageType] ?? 0.3;
 
   let roadImportance = issue.roadType === "Main" ? 0.5 : 0.2;
@@ -23,11 +17,11 @@ export const calculateScore = (issue, weights) => {
   if (issue.nearSchoolOrHospital) roadImportance += 0.25;
   roadImportance = Math.min(roadImportance, 1);
 
-  const reportCount = Math.min((issue.reportCount ?? 1) / 10, 1); // 10 reports = full
+  const reportCount = Math.min((issue.reportCount ?? 1) / 10, 1);
 
   const createdAt = issue.createdAt ? new Date(issue.createdAt).getTime() : Date.now();
   const daysOpen = Math.max(0, (Date.now() - createdAt) / 86400000);
-  const age = Math.min(daysOpen / 30, 1); // 30 days = full
+  const age = Math.min(daysOpen / 30, 1);
 
   const score =
     weights.severity * severity +

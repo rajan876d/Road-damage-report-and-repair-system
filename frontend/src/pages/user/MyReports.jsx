@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import reportMarkerIcon from "../../components/reportMarker";
@@ -7,7 +7,10 @@ import DashboardIcon from "../../components/DashboardIcon";
 import { getMyReports } from "../../services/issues";
 
 const damageTypeLabels = {
+  pothole: "Pothole",
+  crack: "Road damage",
   waterlogging: "Water logging",
+  other: "Other",
   zebra_crossing: "Zebra crossing",
   traffic_sign: "Traffic sign",
   footpath: "Footpath",
@@ -62,6 +65,7 @@ function ReportMap({ location }) {
 }
 
 export default function MyReports() {
+  const location = useLocation();
   const [reports, setReports] = useState([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -113,6 +117,12 @@ export default function MyReports() {
           New report
         </Link>
       </header>
+
+      {location.state?.notice && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" role="status">
+          {location.state.notice}
+        </div>
+      )}
 
       {error && (
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200" role="alert">
@@ -229,6 +239,25 @@ export default function MyReports() {
                       <p className="rounded-lg border border-dashed border-slate-200 px-3 py-3 text-[11px] text-slate-500 dark:border-slate-700">
                         No image was attached to this report.
                       </p>
+                    )}
+                    {report.completionPhoto && (
+                      <a
+                        className="mt-2 flex min-w-0 items-center gap-3 rounded-lg border border-emerald-200 p-2 transition hover:border-emerald-300 dark:border-emerald-900 dark:hover:border-emerald-700"
+                        href={report.completionPhoto}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        <img
+                          alt="Finished road"
+                          className="size-16 shrink-0 rounded-md object-cover"
+                          src={report.completionPhoto}
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate text-[11px] font-semibold text-slate-800 dark:text-slate-200">Finished road photo</span>
+                          <span className="mt-1 block text-[10px] text-emerald-700 dark:text-emerald-300">Uploaded by the admin</span>
+                          <span className="mt-1 block text-[10px] font-medium text-blue-700 dark:text-blue-300">View attachment ↗</span>
+                        </span>
+                      </a>
                     )}
                   </div>
                 </div>

@@ -11,6 +11,8 @@ export default function Register() {
   });
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -62,7 +64,7 @@ export default function Register() {
         email: formData.email.trim(),
         password: formData.password,
       });
-      window.location.assign("/dashboard");
+      window.location.assign("/report");
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -124,28 +126,76 @@ export default function Register() {
 
           <div className="form-field">
             <label htmlFor="register-password">Password</label>
-            <input
-              id="register-password"
-              type="password"
-              name="password"
-              autoComplete="new-password"
-              placeholder="At least 8 characters"
-              value={formData.password}
-              onChange={handleChange}
-            />
+            <div className="password-input">
+              <input
+                id="register-password"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                value={formData.password}
+                onChange={handleChange}
+              />
+              <button
+                className="password-toggle"
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((current) => !current)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {showPassword ? (
+                    <>
+                      <path d="M3 3l18 18" />
+                      <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                      <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.2 0 8.5 5 9.5 7a17.7 17.7 0 0 1-3.1 3.9M6.2 6.2C3.9 7.7 2.7 10 2.5 12c.5 1 2.2 3.5 5.5 5.1A10.5 10.5 0 0 0 12 19c1 0 2-.2 2.8-.5" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
+                      <circle cx="12" cy="12" r="2.5" />
+                    </>
+                  )}
+                </svg>
+              </button>
+            </div>
           </div>
 
           <div className="form-field">
             <label htmlFor="register-confirm-password">Confirm password</label>
-            <input
-              id="register-confirm-password"
-              type="password"
-              name="confirmPassword"
-              autoComplete="new-password"
-              placeholder="Re-enter your password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-            />
+            <div className="password-input">
+              <input
+                id="register-confirm-password"
+                type={showConfirmPassword ? "text" : "password"}
+                name="confirmPassword"
+                autoComplete="new-password"
+                placeholder="Re-enter your password"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+              />
+              <button
+                className="password-toggle"
+                type="button"
+                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                aria-pressed={showConfirmPassword}
+                onClick={() => setShowConfirmPassword((current) => !current)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {showConfirmPassword ? (
+                    <>
+                      <path d="M3 3l18 18" />
+                      <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                      <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.2 0 8.5 5 9.5 7a17.7 17.7 0 0 1-3.1 3.9M6.2 6.2C3.9 7.7 2.7 10 2.5 12c.5 1 2.2 3.5 5.5 5.1A10.5 10.5 0 0 0 12 19c1 0 2-.2 2.8-.5" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
+                      <circle cx="12" cy="12" r="2.5" />
+                    </>
+                  )}
+                </svg>
+              </button>
+            </div>
           </div>
 
           <button className="auth-button" type="submit" disabled={isSubmitting}>

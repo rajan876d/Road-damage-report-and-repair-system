@@ -26,6 +26,7 @@ const issueSchema = new mongoose.Schema(
     },
     description: { type: String, default: "" },
     photo: { type: String, default: "" },
+    completionPhoto: { type: String, default: "" },
     location: {
       lat: { type: Number, required: true },
       lng: { type: Number, required: true },

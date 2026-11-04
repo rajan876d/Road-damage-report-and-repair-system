@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import reportMarkerIcon from "../../components/reportMarker";
 import "leaflet/dist/leaflet.css";
-import { getPriorityList, updateIssueStatus } from "../../services/issues";
+import { getPriorityList, updateIssueStatus, uploadRoadPhoto } from "../../services/issues";
 
 const formatDate = (date) =>
   date ? new Date(date).toLocaleString() : "Date unavailable";
@@ -14,7 +14,10 @@ const getDaysSince = (date) => {
 };
 
 const DAMAGE_TYPE_LABELS = {
+  pothole: "Pothole",
+  crack: "Road damage",
   waterlogging: "Water logging",
+  other: "Other",
   zebra_crossing: "Zebra crossing",
   traffic_sign: "Traffic sign",
 };
@@ -61,6 +64,7 @@ export default function AdminManagement() {
   const [updatingIssue, setUpdatingIssue] = useState(null);
   const [rejectingIssue, setRejectingIssue] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [completionPhoto, setCompletionPhoto] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -121,14 +125,32 @@ export default function AdminManagement() {
     setUpdatingIssue(issueId);
 
     try {
-      await updateIssueStatus(issueId, status, reason);
+      let completionPhotoUrl = "";
+      if (status === "Fixed" && completionPhoto) {
+        const upload = await uploadRoadPhoto(completionPhoto);
+        completionPhotoUrl = upload.photo;
+      }
+      await updateIssueStatus(issueId, status, reason, completionPhotoUrl);
       if (status === "Invalid") {
         setIssues((current) => current.filter((issue) => issue._id !== issueId));
         setRejectingIssue(null);
         setRejectionReason("");
         setNotice("Report rejected as invalid.");
+      } else if (status === "Fixed") {
+        setIssues((current) => current.filter((issue) => issue._id !== issueId));
+        setCompletionPhoto(null);
+        setNotice("Report marked as done.");
       } else {
-        setNotice("Report accepted. Its status remains Pending until work begins.");
+        setIssues((current) =>
+          current.map((issue) =>
+            issue._id === issueId ? { ...issue, status } : issue,
+          ),
+        );
+        setNotice(
+          status === "In progress"
+            ? "Report marked as in progress."
+            : "Report accepted. Its status remains pending until work begins.",
+        );
       }
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to update report.");
@@ -219,7 +241,6 @@ export default function AdminManagement() {
             <section aria-label="Active road damage reports" className="grid gap-3">
               {filteredIssues.map((issue, index) => {
                 const score = issue.score ?? issue.priorityScore ?? 0;
-                const scoreWidth = Math.max(0, Math.min(100, score));
                 const mapExpanded = expandedMaps.has(issue._id);
                 const previousFixDays = getDaysSince(issue.previousIssue?.fixedAt);
 
@@ -228,22 +249,8 @@ export default function AdminManagement() {
                     className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-indigo-200 hover:shadow-md"
                     key={issue._id}
                   >
-                    <div className="grid sm:grid-cols-[112px_minmax(0,1fr)]">
-                      <div className="flex items-center gap-4 bg-gradient-to-br from-indigo-800 to-indigo-600 px-5 py-4 text-white sm:flex-col sm:justify-center sm:gap-1 sm:px-3 sm:py-6">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-100">
-                          Priority
-                        </p>
-                        <p className="text-3xl font-extrabold leading-none tracking-tight">
-                          {score}<span className="ml-1 text-sm font-semibold text-indigo-200">/100</span>
-                        </p>
-                        <div aria-label={`Priority score ${score} out of 100`} className="h-1.5 flex-1 overflow-hidden rounded-full bg-indigo-950/40 sm:mt-2 sm:w-full sm:flex-none">
-                          <div className="h-full rounded-full bg-white" style={{ width: `${scoreWidth}%` }} />
-                        </div>
-                        <span className="text-[10px] font-medium text-indigo-100">Rank #{index + 1}</span>
-                      </div>
-
-                      <div className="min-w-0 p-4 sm:p-5">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 p-4 sm:p-5">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <h3 className="text-base font-bold capitalize text-slate-900">
@@ -257,12 +264,20 @@ export default function AdminManagement() {
                                   Reappeared · {issue.reappearCount ?? 0}
                                 </span>
                               )}
-                            </div>
+                      </div>
                             <p className="mt-1.5 truncate text-sm font-medium text-slate-700">
                               {issue.locationName || "Location not provided"}
                             </p>
                           </div>
-                          <p className="text-xs text-slate-500">Reported {formatDate(issue.createdAt)}</p>
+                          <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-slate-500">
+                            <span
+                              aria-label={`Priority rank ${index + 1}, score ${score} out of 100`}
+                              className="rounded-full bg-slate-100 px-2 py-1 font-medium text-slate-500"
+                            >
+                              Priority #{index + 1} · {score}/100
+                            </span>
+                            <span>Reported {formatDate(issue.createdAt)}</span>
+                          </div>
                         </div>
 
                         {issue.reappeared && (
@@ -333,9 +348,9 @@ export default function AdminManagement() {
                           </button>
                         </div>
 
-                        {issue.status === "Pending" && (
+                        {(issue.status === "Pending" || issue.status === "In progress") && (
                           <div className="mt-4 flex justify-end gap-2 border-t border-slate-100 pt-3">
-                            {rejectingIssue === issue._id ? (
+                            {issue.status === "Pending" && rejectingIssue === issue._id ? (
                               <div className="w-full space-y-2">
                                 <label className="block text-xs font-semibold text-slate-700" htmlFor={`rejection-reason-${issue._id}`}>
                                   Rejection reason <span className="font-normal text-slate-500">(optional)</span>
@@ -370,7 +385,8 @@ export default function AdminManagement() {
                                   </button>
                                 </div>
                               </div>
-                            ) : (
+                            ) : issue.status === "Pending" ? (
+                              <>
                               <button
                                 className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60"
                                 disabled={updatingIssue === issue._id}
@@ -382,15 +398,37 @@ export default function AdminManagement() {
                               >
                                 Reject
                               </button>
+                              <button
+                                className="min-h-9 rounded-lg bg-indigo-700 px-3 text-xs font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-wait disabled:opacity-60"
+                                disabled={updatingIssue === issue._id}
+                                onClick={() => reviewIssue(issue._id, "In progress")}
+                                type="button"
+                              >
+                                {updatingIssue === issue._id ? "Updating..." : "Start work"}
+                              </button>
+                              </>
+                            ) : (
+                              <div className="flex w-full flex-wrap items-end justify-end gap-3">
+                                <label className="min-w-60 flex-1 text-xs font-semibold text-slate-700">
+                                  Finished road photo
+                                  <span className="ml-1 font-normal text-slate-500">(optional)</span>
+                                  <input
+                                    accept="image/jpeg,image/png,image/webp"
+                                    className="mt-1 block w-full cursor-pointer rounded-lg border border-slate-200 px-3 py-2 text-xs font-normal text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 file:mr-3 file:cursor-pointer file:border-0 file:border-r file:border-slate-200 file:bg-slate-50 file:px-3 file:py-1.5 file:font-semibold file:text-indigo-700 file:transition file:duration-150 hover:file:bg-indigo-100"
+                                    onChange={(event) => setCompletionPhoto(event.target.files?.[0] ?? null)}
+                                    type="file"
+                                  />
+                                </label>
+                                <button
+                                  className="min-h-9 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60"
+                                  disabled={updatingIssue === issue._id}
+                                  onClick={() => reviewIssue(issue._id, "Fixed")}
+                                  type="button"
+                                >
+                                  {updatingIssue === issue._id ? "Updating..." : "Mark done"}
+                                </button>
+                              </div>
                             )}
-                            <button
-                              className="min-h-9 rounded-lg bg-indigo-700 px-3 text-xs font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-wait disabled:opacity-60"
-                              disabled={updatingIssue === issue._id}
-                              onClick={() => reviewIssue(issue._id, "Pending")}
-                              type="button"
-                            >
-                              {updatingIssue === issue._id ? "Updating..." : "Accept"}
-                            </button>
                           </div>
                         )}
 
@@ -400,7 +438,6 @@ export default function AdminManagement() {
                             <IssueLocationMap location={issue.location} />
                           </div>
                         )}
-                      </div>
                     </div>
                   </article>
                 );

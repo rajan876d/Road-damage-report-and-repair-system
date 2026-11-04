@@ -10,6 +10,7 @@ const damageTypes = [
   { value: "pothole", label: "Pothole", icon: "pothole" },
   { value: "crack", label: "Road damage", icon: "damage" },
   { value: "waterlogging", label: "Water logging", icon: "water" },
+  { value: "other", label: "Other", icon: "other" },
 ];
 function ReportTypeIcon({ name }) {
   const icons = {
@@ -29,6 +30,12 @@ function ReportTypeIcon({ name }) {
       <>
         <path d="M12 3C9 7 6 10.3 6 14a6 6 0 0 0 12 0c0-3.7-3-7-6-11Z" />
         <path d="M4 8c-.7 1-1 1.8-1 2.8M20 8c.7 1 1 1.8 1 2.8" />
+      </>
+    ),
+    other: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 12h8M12 8v8" />
       </>
     ),
   };
@@ -169,7 +176,7 @@ export default function Report() {
         ...(uploadedPhoto ? { photo: uploadedPhoto.photo } : {}),
         location: { lat: Number(location.lat), lng: Number(location.lng) },
       });
-      navigate("/dashboard", {
+      navigate("/my-reports", {
         state: { notice: result.message || "Your road report has been submitted." },
       });
     } catch (requestError) {
@@ -210,7 +217,7 @@ export default function Report() {
               </div>
               <fieldset className="space-y-2">
                 <legend className={`${labelClassName} text-xs`}>Damage type *</legend>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
                   {damageTypes.map((type) => (
                     <button
                       aria-pressed={damageType === type.value}
@@ -294,22 +301,33 @@ export default function Report() {
                 <label className={labelClassName} htmlFor="damage-photo">
                   Photo of damage <span className="font-normal text-slate-500">(optional, up to 5 MB)</span>
                 </label>
-                <input
-                  accept="image/jpeg,image/png,image/webp"
-                  className={`${fieldClassName} file:mr-3 file:rounded-md file:border-0 file:bg-blue-500/15 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-200`}
-                  disabled={isSubmitting}
-                  id="damage-photo"
-                  ref={photoInputRef}
-                  onChange={(event) => {
-                    const selectedPhoto = event.target.files?.[0] || null;
-                    if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
-                    photoPreviewRef.current = selectedPhoto ? URL.createObjectURL(selectedPhoto) : "";
-                    setPhotoPreview(photoPreviewRef.current);
-                    setPhoto(selectedPhoto);
-                    setError("");
-                  }}
-                  type="file"
-                />
+                <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white px-4 py-5 text-center">
+                  <label
+                    className={`inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg bg-blue-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md ${isSubmitting ? "cursor-not-allowed opacity-50" : ""}`}
+                    htmlFor="damage-photo"
+                  >
+                    {photo ? "Choose another file" : "Choose file"}
+                  </label>
+                  <input
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    disabled={isSubmitting}
+                    id="damage-photo"
+                    ref={photoInputRef}
+                    onChange={(event) => {
+                      const selectedPhoto = event.target.files?.[0] || null;
+                      if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+                      photoPreviewRef.current = selectedPhoto ? URL.createObjectURL(selectedPhoto) : "";
+                      setPhotoPreview(photoPreviewRef.current);
+                      setPhoto(selectedPhoto);
+                      setError("");
+                    }}
+                    type="file"
+                  />
+                  <span className="max-w-full truncate text-xs text-slate-600">
+                    {photo ? photo.name : "JPG, PNG or WebP up to 5 MB"}
+                  </span>
+                </div>
                 {photoPreview && (
                   <div className="report-preview flex items-start gap-3 rounded-lg border border-slate-700 p-2">
                     <img alt="Preview of the selected road damage" className="max-h-24 min-w-0 flex-1 rounded-md object-cover" src={photoPreview} />
@@ -384,7 +402,7 @@ export default function Report() {
           <div className="flex items-center gap-2 sm:shrink-0">
             <button
               className="report-cancel min-h-10 rounded-lg border border-slate-700 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-800"
-              onClick={() => navigate("/dashboard")}
+              onClick={() => navigate("/my-reports")}
               type="button"
             >
               Cancel

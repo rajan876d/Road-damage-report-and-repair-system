@@ -3,7 +3,10 @@ import DashboardIcon from "../../components/DashboardIcon";
 import { getMyReports } from "../../services/issues";
 
 const damageTypeLabels = {
+  pothole: "Pothole",
+  crack: "Road damage",
   waterlogging: "Water logging",
+  other: "Other",
   zebra_crossing: "Zebra crossing",
   traffic_sign: "Traffic sign",
   footpath: "Footpath",
