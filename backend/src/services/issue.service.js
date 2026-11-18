@@ -95,6 +95,9 @@ const updateIssueStatus = async (
   if (completionPhoto && !/^https?:\/\/\S+$/i.test(completionPhoto)) {
     throw new Error("Completion photo must be a valid URL");
   }
+  if (status === "Fixed" && !completionPhoto) {
+    throw new Error("A completion photo is required to mark an issue as fixed");
+  }
 
   const update = {
     status,

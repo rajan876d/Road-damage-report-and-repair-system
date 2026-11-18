@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import reportMarkerIcon from "../../components/reportMarker";
+import PhotoPreviewModal from "../../components/PhotoPreviewModal";
 import "leaflet/dist/leaflet.css";
 import { getPriorityList, updateIssueStatus, uploadRoadPhoto } from "../../services/issues";
 
@@ -64,7 +65,8 @@ export default function AdminManagement() {
   const [updatingIssue, setUpdatingIssue] = useState(null);
   const [rejectingIssue, setRejectingIssue] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
-  const [completionPhoto, setCompletionPhoto] = useState(null);
+  const [completionPhotos, setCompletionPhotos] = useState({});
+  const [previewPhoto, setPreviewPhoto] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -126,8 +128,12 @@ export default function AdminManagement() {
 
     try {
       let completionPhotoUrl = "";
-      if (status === "Fixed" && completionPhoto) {
-        const upload = await uploadRoadPhoto(completionPhoto);
+      if (status === "Fixed" && !completionPhotos[issueId]) {
+        setError("Upload a finished road photo before marking this report done.");
+        return;
+      }
+      if (status === "Fixed") {
+        const upload = await uploadRoadPhoto(completionPhotos[issueId]);
         completionPhotoUrl = upload.photo;
       }
       await updateIssueStatus(issueId, status, reason, completionPhotoUrl);
@@ -138,7 +144,11 @@ export default function AdminManagement() {
         setNotice("Report rejected as invalid.");
       } else if (status === "Fixed") {
         setIssues((current) => current.filter((issue) => issue._id !== issueId));
-        setCompletionPhoto(null);
+        setCompletionPhotos((current) => {
+          const next = { ...current };
+          delete next[issueId];
+          return next;
+        });
         setNotice("Report marked as done.");
       } else {
         setIssues((current) =>
@@ -324,11 +334,16 @@ export default function AdminManagement() {
 
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                           {issue.photo ? (
-                            <a
+                            <button
                               className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 hover:text-indigo-900"
-                              href={issue.photo}
-                              rel="noreferrer"
-                              target="_blank"
+                              onClick={() =>
+                                setPreviewPhoto({
+                                  src: issue.photo,
+                                  alt: "Original road damage report",
+                                  title: "Report photo",
+                                })
+                              }
+                              type="button"
                             >
                               <img
                                 alt=""
@@ -336,7 +351,7 @@ export default function AdminManagement() {
                                 src={issue.photo}
                               />
                               View report photo
-                            </a>
+                            </button>
                           ) : <span />}
                           <button
                             aria-expanded={mapExpanded}
@@ -411,17 +426,27 @@ export default function AdminManagement() {
                               <div className="flex w-full flex-wrap items-end justify-end gap-3">
                                 <label className="min-w-60 flex-1 text-xs font-semibold text-slate-700">
                                   Finished road photo
-                                  <span className="ml-1 font-normal text-slate-500">(optional)</span>
+                                  <span className="ml-1 font-normal text-slate-500">(required)</span>
                                   <input
                                     accept="image/jpeg,image/png,image/webp"
                                     className="mt-1 block w-full cursor-pointer rounded-lg border border-slate-200 px-3 py-2 text-xs font-normal text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 file:mr-3 file:cursor-pointer file:border-0 file:border-r file:border-slate-200 file:bg-slate-50 file:px-3 file:py-1.5 file:font-semibold file:text-indigo-700 file:transition file:duration-150 hover:file:bg-indigo-100"
-                                    onChange={(event) => setCompletionPhoto(event.target.files?.[0] ?? null)}
+                                    onChange={(event) =>
+                                      setCompletionPhotos((current) => ({
+                                        ...current,
+                                        [issue._id]: event.target.files?.[0] ?? null,
+                                      }))
+                                    }
                                     type="file"
                                   />
+                                  {completionPhotos[issue._id] && (
+                                    <span className="mt-1 block font-normal text-slate-500">
+                                      Selected: {completionPhotos[issue._id].name}
+                                    </span>
+                                  )}
                                 </label>
                                 <button
                                   className="min-h-9 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60"
-                                  disabled={updatingIssue === issue._id}
+                                  disabled={updatingIssue === issue._id || !completionPhotos[issue._id]}
                                   onClick={() => reviewIssue(issue._id, "Fixed")}
                                   type="button"
                                 >
@@ -456,6 +481,7 @@ export default function AdminManagement() {
           <p className="mt-2 text-sm text-slate-500">New road damage reports will appear here.</p>
         </div>
       )}
+      <PhotoPreviewModal photo={previewPhoto} onClose={() => setPreviewPhoto(null)} />
     </div>
   );
 }

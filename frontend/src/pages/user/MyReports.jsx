@@ -217,47 +217,51 @@ export default function MyReports() {
                       <DashboardIcon className="size-3.5" name="file" />
                       Uploaded evidence
                     </h3>
-                    {report.photo ? (
-                      <a
-                        className="flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 p-2 transition hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-700"
-                        href={report.photo}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        <img
-                          alt={`Photo of ${getReportType(report)} road damage`}
-                          className="size-16 shrink-0 rounded-md object-cover"
-                          src={report.photo}
-                        />
-                        <span className="min-w-0">
-                          <span className="block truncate text-[11px] font-semibold text-slate-800 dark:text-slate-200">Road damage photo</span>
-                          <span className="mt-1 block text-[10px] text-slate-500">Image uploaded with this report</span>
-                          <span className="mt-1 block text-[10px] font-medium text-blue-700 dark:text-blue-300">View attachment ↗</span>
-                        </span>
-                      </a>
+                    {report.photo || report.completionPhoto ? (
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {[
+                          {
+                            label: "Before repair",
+                            photo: report.photo,
+                            border: "border-slate-200 dark:border-slate-700",
+                            accent: "text-blue-700 dark:text-blue-300",
+                            alt: `Before repair: ${getReportType(report)} road damage`,
+                          },
+                          {
+                            label: "After repair",
+                            photo: report.completionPhoto,
+                            border: "border-emerald-200 dark:border-emerald-900",
+                            accent: "text-emerald-700 dark:text-emerald-300",
+                            alt: "After repair: finished road",
+                          },
+                        ].map(({ label, photo, border, accent, alt }) => (
+                          <div className={`min-w-0 rounded-lg border ${border} p-2`} key={label}>
+                            <p className={`mb-2 text-[11px] font-semibold ${accent}`}>{label}</p>
+                            {photo ? (
+                              <a href={photo} rel="noreferrer" target="_blank">
+                                <img
+                                  alt={alt}
+                                  className="h-36 w-full rounded-md object-cover"
+                                  src={photo}
+                                />
+                                <span className="mt-1 block text-[10px] font-medium text-blue-700 dark:text-blue-300">
+                                  View full image ↗
+                                </span>
+                              </a>
+                            ) : (
+                              <p className="grid h-36 place-items-center rounded-md bg-slate-50 text-center text-[11px] text-slate-500 dark:bg-slate-800">
+                                {label === "Before repair"
+                                  ? "No original image was attached."
+                                  : "Repair photo not available yet."}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     ) : (
                       <p className="rounded-lg border border-dashed border-slate-200 px-3 py-3 text-[11px] text-slate-500 dark:border-slate-700">
-                        No image was attached to this report.
+                        No images are available for this report.
                       </p>
-                    )}
-                    {report.completionPhoto && (
-                      <a
-                        className="mt-2 flex min-w-0 items-center gap-3 rounded-lg border border-emerald-200 p-2 transition hover:border-emerald-300 dark:border-emerald-900 dark:hover:border-emerald-700"
-                        href={report.completionPhoto}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        <img
-                          alt="Finished road"
-                          className="size-16 shrink-0 rounded-md object-cover"
-                          src={report.completionPhoto}
-                        />
-                        <span className="min-w-0">
-                          <span className="block truncate text-[11px] font-semibold text-slate-800 dark:text-slate-200">Finished road photo</span>
-                          <span className="mt-1 block text-[10px] text-emerald-700 dark:text-emerald-300">Uploaded by the admin</span>
-                          <span className="mt-1 block text-[10px] font-medium text-blue-700 dark:text-blue-300">View attachment ↗</span>
-                        </span>
-                      </a>
                     )}
                   </div>
                 </div>

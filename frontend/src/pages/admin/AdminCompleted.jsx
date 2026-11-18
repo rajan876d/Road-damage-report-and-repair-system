@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCompletedIssues } from "../../services/issues";
+import PhotoPreviewModal from "../../components/PhotoPreviewModal";
 
 const DAMAGE_TYPE_LABELS = {
   pothole: "Pothole",
@@ -30,6 +31,7 @@ export default function AdminCompleted() {
   const [issues, setIssues] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [previewPhoto, setPreviewPhoto] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -148,24 +150,34 @@ export default function AdminCompleted() {
 
                 <div className="mt-4 flex flex-wrap gap-4 border-t border-slate-100 pt-3">
                   {issue.photo && (
-                    <a
+                    <button
                       className="text-xs font-semibold text-indigo-700 hover:text-indigo-900"
-                      href={issue.photo}
-                      rel="noreferrer"
-                      target="_blank"
+                      onClick={() =>
+                        setPreviewPhoto({
+                          src: issue.photo,
+                          alt: "Original road damage report",
+                          title: "Report photo",
+                        })
+                      }
+                      type="button"
                     >
                       View report photo
-                    </a>
+                    </button>
                   )}
                   {issue.completionPhoto && (
-                    <a
+                    <button
                       className="text-xs font-semibold text-emerald-700 hover:text-emerald-900"
-                      href={issue.completionPhoto}
-                      rel="noreferrer"
-                      target="_blank"
+                      onClick={() =>
+                        setPreviewPhoto({
+                          src: issue.completionPhoto,
+                          alt: "Finished road after repair",
+                          title: "Finished road photo",
+                        })
+                      }
+                      type="button"
                     >
                       View finished road photo
-                    </a>
+                    </button>
                   )}
                 </div>
               </div>
@@ -173,6 +185,7 @@ export default function AdminCompleted() {
           ))}
         </section>
       )}
+      <PhotoPreviewModal photo={previewPhoto} onClose={() => setPreviewPhoto(null)} />
     </div>
   );
 }
