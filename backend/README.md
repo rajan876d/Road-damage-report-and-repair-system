@@ -8,4 +8,4 @@ CLOUDINARY_API_KEY=your-api-key
 CLOUDINARY_API_SECRET=your-api-secret
 ```
 
-Road damage photos are optional. Authenticated users can upload JPEG, PNG, or WebP images up to 5 MB; the backend uploads them to the `road-damage-reports` Cloudinary folder and stores the resulting secure URL with the report. Admins must add a completion photo before marking an issue as fixed; users can then compare the original and completed photos in My Reports.
+Road damage photos are optional. Authenticated users can upload JPEG, PNG, or WebP images up to 5 MB; the backend uploads them to the `road-damage-reports` Cloudinary folder and stores the resulting secure URL with the report. Admins must add a completion photo before marking an issue as fixed, and can include an optional repair note. Reporting users can then compare the original and completed photos, read the note, and submit one star rating and comment in My Reports.

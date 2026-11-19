@@ -66,6 +66,7 @@ export default function AdminManagement() {
   const [rejectingIssue, setRejectingIssue] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [completionPhotos, setCompletionPhotos] = useState({});
+  const [repairNotes, setRepairNotes] = useState({});
   const [previewPhoto, setPreviewPhoto] = useState(null);
 
   useEffect(() => {
@@ -136,7 +137,13 @@ export default function AdminManagement() {
         const upload = await uploadRoadPhoto(completionPhotos[issueId]);
         completionPhotoUrl = upload.photo;
       }
-      await updateIssueStatus(issueId, status, reason, completionPhotoUrl);
+      await updateIssueStatus(
+        issueId,
+        status,
+        reason,
+        completionPhotoUrl,
+        repairNotes[issueId] ?? "",
+      );
       if (status === "Invalid") {
         setIssues((current) => current.filter((issue) => issue._id !== issueId));
         setRejectingIssue(null);
@@ -145,6 +152,11 @@ export default function AdminManagement() {
       } else if (status === "Fixed") {
         setIssues((current) => current.filter((issue) => issue._id !== issueId));
         setCompletionPhotos((current) => {
+          const next = { ...current };
+          delete next[issueId];
+          return next;
+        });
+        setRepairNotes((current) => {
           const next = { ...current };
           delete next[issueId];
           return next;
@@ -170,7 +182,7 @@ export default function AdminManagement() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="admin-review-theme space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold tracking-[0.16em] text-indigo-700">ADMIN REVIEW</p>
@@ -192,7 +204,7 @@ export default function AdminManagement() {
       </div>
 
       {!isLoading && !error && (
-        <section aria-label="Report overview" className="grid gap-3 sm:grid-cols-3">
+        <section aria-label="Report overview" className="grid grid-cols-3 gap-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Active reports</p>
             <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{issues.length}</p>
@@ -204,7 +216,7 @@ export default function AdminManagement() {
           <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800">Highest priority</p>
             <p className="mt-2 flex items-baseline gap-1 text-3xl font-bold tracking-tight text-indigo-950">
-              {topScore}<span className="text-sm font-semibold text-indigo-700">/100</span>
+              {topScore}<span className="text-sm font-semibold text-indigo-700">out of 100</span>
             </p>
           </div>
         </section>
@@ -304,55 +316,60 @@ export default function AdminManagement() {
                           </p>
                         )}
 
-                        <div className="mt-4 grid gap-3 border-t border-slate-100 pt-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
-                          <div>
-                            <p className="text-[11px] font-medium text-slate-500">Reports</p>
-                            <p className="mt-0.5 font-semibold text-slate-800">{issue.reportCount ?? 1}</p>
+                        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(150px,1fr)] gap-3 border-t border-slate-100 pt-3">
+                          <div className="grid grid-cols-2 gap-3 text-sm">
+                            <div>
+                              <p className="text-[11px] font-medium text-slate-500">Reports</p>
+                              <p className="mt-0.5 font-semibold text-slate-800">{issue.reportCount ?? 1}</p>
+                            </div>
+                            <div>
+                              <p className="text-[11px] font-medium text-slate-500">Road type</p>
+                              <p className="mt-0.5 font-semibold text-slate-800">{issue.roadType || "Local"}</p>
+                            </div>
+                            <div className="col-span-2">
+                              <p className="text-[11px] font-medium text-slate-500">Nearby</p>
+                              <p className="mt-0.5 font-semibold text-slate-800">
+                                {[
+                                  issue.nearBusRoute && "Bus route",
+                                  issue.nearSchoolOrHospital && "School / hospital",
+                                ].filter(Boolean).join(", ") || "No nearby features"}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="text-[11px] font-medium text-slate-500">Road</p>
-                            <p className="mt-0.5 font-semibold text-slate-800">{issue.roadType || "Local"}</p>
-                          </div>
-                          <div>
-                            <p className="text-[11px] font-medium text-slate-500">Nearby</p>
-                            <p className="mt-0.5 font-semibold text-slate-800">
-                              {[
-                                issue.nearBusRoute && "Bus route",
-                                issue.nearSchoolOrHospital && "School / hospital",
-                              ].filter(Boolean).join(", ") || "No nearby features"}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-[11px] font-medium text-slate-500">Coordinates</p>
-                            <p className="mt-0.5 font-semibold text-slate-800">
+                          <div className="min-w-0">
+                            {issue.photo ? (
+                              <button
+                                aria-label="Preview report photo"
+                                className="block w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-900"
+                                onClick={() =>
+                                  setPreviewPhoto({
+                                    src: issue.photo,
+                                    alt: "Original road damage report",
+                                    title: "Report photo",
+                                  })
+                                }
+                                type="button"
+                              >
+                                <img
+                                  alt="Reported road damage"
+                                  className="h-36 w-full object-cover"
+                                  src={issue.photo}
+                                />
+                              </button>
+                            ) : (
+                              <div className="grid h-36 place-items-center rounded-xl border border-dashed border-slate-700 bg-slate-900 px-3 text-center text-xs text-slate-500">
+                                No report image
+                              </div>
+                            )}
+                            <p className="mt-1 truncate text-[10px] text-slate-400">
                               {Number.isFinite(issue.location?.lat) && Number.isFinite(issue.location?.lng)
                                 ? `${issue.location.lat.toFixed(4)}, ${issue.location.lng.toFixed(4)}`
-                                : "Unavailable"}
+                                : "Coordinates unavailable"}
                             </p>
                           </div>
                         </div>
 
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                          {issue.photo ? (
-                            <button
-                              className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 hover:text-indigo-900"
-                              onClick={() =>
-                                setPreviewPhoto({
-                                  src: issue.photo,
-                                  alt: "Original road damage report",
-                                  title: "Report photo",
-                                })
-                              }
-                              type="button"
-                            >
-                              <img
-                                alt=""
-                                className="size-9 rounded-lg object-cover ring-1 ring-slate-200"
-                                src={issue.photo}
-                              />
-                              View report photo
-                            </button>
-                          ) : <span />}
+                        <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
                           <button
                             aria-expanded={mapExpanded}
                             className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-800"
@@ -423,7 +440,24 @@ export default function AdminManagement() {
                               </button>
                               </>
                             ) : (
-                              <div className="flex w-full flex-wrap items-end justify-end gap-3">
+                              <div className="grid w-full gap-3">
+                                <label className="text-xs font-semibold text-slate-700">
+                                  Repair note
+                                  <span className="ml-1 font-normal text-slate-500">(optional)</span>
+                                  <textarea
+                                    className="mt-1 min-h-16 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-normal text-slate-700 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+                                    maxLength={1000}
+                                    onChange={(event) =>
+                                      setRepairNotes((current) => ({
+                                        ...current,
+                                        [issue._id]: event.target.value,
+                                      }))
+                                    }
+                                    placeholder="Describe the repair work completed"
+                                    value={repairNotes[issue._id] ?? ""}
+                                  />
+                                </label>
+                                <div className="flex w-full flex-wrap items-end justify-end gap-3">
                                 <label className="min-w-60 flex-1 text-xs font-semibold text-slate-700">
                                   Finished road photo
                                   <span className="ml-1 font-normal text-slate-500">(required)</span>
@@ -452,6 +486,7 @@ export default function AdminManagement() {
                                 >
                                   {updatingIssue === issue._id ? "Updating..." : "Mark done"}
                                 </button>
+                                </div>
                               </div>
                             )}
                           </div>

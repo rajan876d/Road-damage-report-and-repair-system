@@ -19,18 +19,29 @@ export const updateIssueStatus = async (
   status,
   rejectionReason = "",
   completionPhoto = "",
+  repairNote = "",
 ) =>
   readResponse(
     await fetch(`/api/issues/${issueId}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ status, rejectionReason, completionPhoto }),
+      body: JSON.stringify({ status, rejectionReason, completionPhoto, repairNote }),
     }),
   );
 
 export const getMyReports = async () =>
   readResponse(await fetch("/api/issues/mine", { credentials: "include" }));
+
+export const submitIssueFeedback = async (issueId, comment) =>
+  readResponse(
+    await fetch(`/api/issues/${issueId}/feedback`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ comment }),
+    }),
+  );
 
 export const uploadRoadPhoto = async (file) => {
   const formData = new FormData();

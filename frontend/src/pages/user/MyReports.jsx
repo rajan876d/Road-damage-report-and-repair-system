@@ -4,7 +4,7 @@ import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import reportMarkerIcon from "../../components/reportMarker";
 import DashboardIcon from "../../components/DashboardIcon";
-import { getMyReports } from "../../services/issues";
+import { getMyReports, submitIssueFeedback } from "../../services/issues";
 
 const damageTypeLabels = {
   pothole: "Pothole",
@@ -69,6 +69,10 @@ export default function MyReports() {
   const [reports, setReports] = useState([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [feedbackDrafts, setFeedbackDrafts] = useState({});
+  const [feedbackErrors, setFeedbackErrors] = useState({});
+  const [submittingFeedback, setSubmittingFeedback] = useState(null);
+  const [editingFeedback, setEditingFeedback] = useState({});
 
   useEffect(() => {
     let isMounted = true;
@@ -95,15 +99,45 @@ export default function MyReports() {
     };
   }, []);
 
+  const submitFeedback = async (event, report) => {
+    event.preventDefault();
+    const draft = feedbackDrafts[report._id] ?? { comment: "" };
+    setFeedbackErrors((current) => ({ ...current, [report._id]: "" }));
+    setSubmittingFeedback(report._id);
+
+    try {
+      const { feedback } = await submitIssueFeedback(
+        report._id,
+        draft.comment,
+      );
+      setReports((current) =>
+        current.map((item) =>
+          item._id === report._id ? { ...item, myFeedback: feedback } : item,
+        ),
+      );
+      setEditingFeedback((current) => ({ ...current, [report._id]: false }));
+    } catch (requestError) {
+      setFeedbackErrors((current) => ({
+        ...current,
+        [report._id]:
+          requestError instanceof Error
+            ? requestError.message
+            : "Unable to submit your review.",
+      }));
+    } finally {
+      setSubmittingFeedback(null);
+    }
+  };
+
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="resident-reports-theme mx-auto max-w-6xl space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-bold tracking-wide text-blue-700 dark:text-blue-300">Your activity</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <p className="resident-page-eyebrow text-xs font-bold uppercase tracking-[0.14em] text-blue-700 dark:text-blue-300">Your activity</p>
+          <h1 className="mt-1 text-[30px] font-bold leading-tight tracking-tight text-slate-900 dark:text-slate-100">
             My Reports
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-[15px] text-slate-500">
             View the reports you submitted and their latest status.
           </p>
         </div>
@@ -138,7 +172,7 @@ export default function MyReports() {
         <section aria-label="Your submitted reports" className="space-y-3">
           {reports.map((report) => (
             <article
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
+              className="resident-report-card overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
               key={report._id}
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
@@ -190,6 +224,169 @@ export default function MyReports() {
                     </div>
                   ) : null}
 
+                  {report.status === "Fixed" && report.repairNote && (
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-900 dark:bg-emerald-950/40">
+                      <h3 className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">
+                        Repair note from admin
+                      </h3>
+                      <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-emerald-800 dark:text-emerald-200">
+                        {report.repairNote}
+                      </p>
+                    </div>
+                  )}
+
+                  {report.status === "Fixed" && (
+                    <section
+                      className="rounded-lg border border-slate-200 p-3 dark:border-slate-700"
+                      id={`reply-${report._id}`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <h3 className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                          Reply about the completed repair
+                        </h3>
+                        {report.myFeedback && !editingFeedback[report._id] && (
+                          <button
+                            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-md border border-slate-200 px-3 text-[11px] font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            onClick={() => {
+                              setFeedbackDrafts((current) => ({
+                                ...current,
+                                [report._id]: {
+                                  comment: report.myFeedback.comment,
+                                },
+                              }));
+                              setFeedbackErrors((current) => ({
+                                ...current,
+                                [report._id]: "",
+                              }));
+                              setEditingFeedback((current) => ({
+                                ...current,
+                                [report._id]: true,
+                              }));
+                            }}
+                            type="button"
+                          >
+                            <svg aria-hidden="true" className="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-5.5M16 4l4 4M15 5l4 4-8 8H7v-4l8-8Z" />
+                            </svg>
+                            Edit reply
+                          </button>
+                        )}
+                      </div>
+                      {report.myFeedback ? (
+                        <div className="mt-2">
+                          {editingFeedback[report._id] ? (
+                            <form
+                              className="space-y-3"
+                              onSubmit={(event) => submitFeedback(event, report)}
+                            >
+                              <label className="block text-[10px] font-medium text-slate-500">
+                                Reply
+                                <textarea
+                                  className="mt-1 min-h-20 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                  maxLength={1000}
+                                  onChange={(event) =>
+                                    setFeedbackDrafts((current) => ({
+                                      ...current,
+                                      [report._id]: {
+                                        ...current[report._id],
+                                        comment: event.target.value,
+                                      },
+                                    }))
+                                  }
+                                  placeholder="Tell us how the repair turned out"
+                                  required
+                                  value={
+                                    feedbackDrafts[report._id]?.comment ??
+                                    report.myFeedback.comment
+                                  }
+                                />
+                              </label>
+                              {feedbackErrors[report._id] && (
+                                <p className="text-xs text-rose-700 dark:text-rose-300" role="alert">
+                                  {feedbackErrors[report._id]}
+                                </p>
+                              )}
+                              <div className="flex gap-2">
+                                <button
+                                  className="min-h-9 rounded-lg bg-blue-700 px-3 text-xs font-semibold text-white transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60"
+                                  disabled={submittingFeedback === report._id}
+                                  type="submit"
+                                >
+                                  {submittingFeedback === report._id
+                                    ? "Saving..."
+                                    : "Save changes"}
+                                </button>
+                                <button
+                                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                  disabled={submittingFeedback === report._id}
+                                  onClick={() =>
+                                    setEditingFeedback((current) => ({
+                                      ...current,
+                                      [report._id]: false,
+                                    }))
+                                  }
+                                  type="button"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </form>
+                          ) : (
+                            <>
+                              <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-slate-700 dark:text-slate-300">
+                                {report.myFeedback.comment}
+                              </p>
+                              <p className="mt-1 text-[10px] text-slate-500">
+                                {report.myFeedback.updatedAt
+                                  ? `Updated ${formatDate(report.myFeedback.updatedAt)}`
+                                  : `Submitted ${formatDate(report.myFeedback.submittedAt)}`}
+                              </p>
+                            </>
+                          )}
+                        </div>
+                      ) : (
+                        <form
+                          className="mt-2 space-y-3"
+                          onSubmit={(event) => submitFeedback(event, report)}
+                        >
+                          <label className="block text-[10px] font-medium text-slate-500">
+                            Reply
+                            <textarea
+                              className="mt-1 min-h-20 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                              maxLength={1000}
+                              onChange={(event) =>
+                                setFeedbackDrafts((current) => ({
+                                  ...current,
+                                  [report._id]: {
+                                    ...current[report._id],
+                                    comment: event.target.value,
+                                  },
+                                }))
+                              }
+                              placeholder="Tell us how the repair turned out"
+                              required
+                              value={feedbackDrafts[report._id]?.comment ?? ""}
+                            />
+                          </label>
+                          {feedbackErrors[report._id] && (
+                            <p className="text-xs text-rose-700 dark:text-rose-300" role="alert">
+                              {feedbackErrors[report._id]}
+                            </p>
+                          )}
+                          <button
+                            className="min-h-9 rounded-lg bg-blue-700 px-3 text-xs font-semibold text-white transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60"
+                            disabled={submittingFeedback === report._id}
+                            type="submit"
+                          >
+                            {submittingFeedback === report._id
+                              ? "Submitting..."
+                              : "Submit reply"}
+                          </button>
+                        </form>
+                      )}
+                    </section>
+                  )}
+
                   {report.status === "Invalid" && report.rejectionReason && (
                     <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 dark:border-rose-900 dark:bg-rose-950/40">
                       <h3 className="text-[11px] font-semibold text-rose-800 dark:text-rose-200">
@@ -212,58 +409,6 @@ export default function MyReports() {
                     </div>
                   </dl>
 
-                  <div>
-                    <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                      <DashboardIcon className="size-3.5" name="file" />
-                      Uploaded evidence
-                    </h3>
-                    {report.photo || report.completionPhoto ? (
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {[
-                          {
-                            label: "Before repair",
-                            photo: report.photo,
-                            border: "border-slate-200 dark:border-slate-700",
-                            accent: "text-blue-700 dark:text-blue-300",
-                            alt: `Before repair: ${getReportType(report)} road damage`,
-                          },
-                          {
-                            label: "After repair",
-                            photo: report.completionPhoto,
-                            border: "border-emerald-200 dark:border-emerald-900",
-                            accent: "text-emerald-700 dark:text-emerald-300",
-                            alt: "After repair: finished road",
-                          },
-                        ].map(({ label, photo, border, accent, alt }) => (
-                          <div className={`min-w-0 rounded-lg border ${border} p-2`} key={label}>
-                            <p className={`mb-2 text-[11px] font-semibold ${accent}`}>{label}</p>
-                            {photo ? (
-                              <a href={photo} rel="noreferrer" target="_blank">
-                                <img
-                                  alt={alt}
-                                  className="h-36 w-full rounded-md object-cover"
-                                  src={photo}
-                                />
-                                <span className="mt-1 block text-[10px] font-medium text-blue-700 dark:text-blue-300">
-                                  View full image ↗
-                                </span>
-                              </a>
-                            ) : (
-                              <p className="grid h-36 place-items-center rounded-md bg-slate-50 text-center text-[11px] text-slate-500 dark:bg-slate-800">
-                                {label === "Before repair"
-                                  ? "No original image was attached."
-                                  : "Repair photo not available yet."}
-                              </p>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="rounded-lg border border-dashed border-slate-200 px-3 py-3 text-[11px] text-slate-500 dark:border-slate-700">
-                        No images are available for this report.
-                      </p>
-                    )}
-                  </div>
                 </div>
 
                 <div className="min-w-0">
@@ -301,15 +446,73 @@ export default function MyReports() {
                 </div>
               </div>
 
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40 sm:px-5">
-                <p className="flex items-center gap-2 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                  <DashboardIcon className="size-3.5 text-blue-700 dark:text-blue-300" name="bell" />
-                  Report updates
-                </p>
-                <p className="ml-[22px] mt-1 text-[10px] text-slate-500">
-                  Your latest update is shown by the report status. Any rejection reason appears with the report details.
-                </p>
-              </div>
+              <section className="resident-evidence-section border-t border-slate-100 px-4 py-4 sm:px-5">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <h3 className="flex items-center gap-2 text-[12px] font-semibold text-slate-600 dark:text-slate-300">
+                    <DashboardIcon className="size-4" name="file" />
+                    Uploaded Evidence &amp; Verification
+                  </h3>
+                  <p className="hidden text-[10px] text-slate-500 sm:block">
+                    2 high-resolution verification images
+                  </p>
+                </div>
+                {report.photo || report.completionPhoto ? (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {[
+                      {
+                        label: "Before repair",
+                        date: report.createdAt,
+                        photo: report.photo,
+                        border: "border-slate-200 dark:border-slate-700",
+                        accent: "text-rose-500",
+                        alt: `Before repair: ${getReportType(report)} road damage`,
+                      },
+                      {
+                        label: "After repair",
+                        date: report.fixedAt,
+                        photo: report.completionPhoto,
+                        border: "border-emerald-200 dark:border-emerald-900",
+                        accent: "text-emerald-500",
+                        alt: "After repair: finished road",
+                      },
+                    ].map(({ label, date, photo, border, accent, alt }) => (
+                      <div className={`resident-evidence-card min-w-0 rounded-lg border ${border} p-2`} key={label}>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <p className={`text-[11px] font-semibold ${accent}`}>• {label}</p>
+                          {date && (
+                            <p className="text-[10px] text-slate-500">
+                              {new Date(date).toLocaleDateString()}
+                            </p>
+                          )}
+                        </div>
+                        {photo ? (
+                          <a href={photo} rel="noreferrer" target="_blank">
+                            <img
+                              alt={alt}
+                              className="h-44 w-full rounded-md object-cover"
+                              src={photo}
+                            />
+                            <span className="mt-2 block text-[11px] font-medium text-blue-700 dark:text-blue-300">
+                              View full image ↗
+                            </span>
+                          </a>
+                        ) : (
+                          <p className="grid h-44 place-items-center rounded-md bg-slate-50 text-center text-[11px] text-slate-500 dark:bg-slate-800">
+                            {label === "Before repair"
+                              ? "No original image was attached."
+                              : "Repair photo not available yet."}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="rounded-lg border border-dashed border-slate-200 px-3 py-3 text-[11px] text-slate-500 dark:border-slate-700">
+                    No images are available for this report.
+                  </p>
+                )}
+              </section>
+
             </article>
           ))}
         </section>

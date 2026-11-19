@@ -7,6 +7,7 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
     window.localStorage.setItem("road-care-theme", isDark ? "dark" : "light");
   }, [isDark]);
 

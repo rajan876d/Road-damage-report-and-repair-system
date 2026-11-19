@@ -51,8 +51,28 @@ const createIssue = async (userId, data) => {
   return { issue, merged };
 };
 
-const getMyReports = async (userId) =>
-  Issue.find({ reporters: userId }).sort({ createdAt: -1 }).lean();
+const getMyReports = async (userId) => {
+  const reports = await Issue.find({ reporters: userId })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  return reports.map((report) => {
+    const myFeedback = (report.feedbacks ?? []).find(
+      (feedback) => String(feedback.user) === String(userId),
+    );
+    const { feedbacks, ...safeReport } = report;
+    return {
+      ...safeReport,
+      myFeedback: myFeedback
+        ? {
+            comment: myFeedback.comment,
+            submittedAt: myFeedback.submittedAt,
+            updatedAt: myFeedback.updatedAt ?? null,
+          }
+        : null,
+    };
+  });
+};
 
 const getPriorityList = async () => {
   const issues = await Issue.find({
@@ -74,6 +94,7 @@ const getPriorityList = async () => {
 const getCompletedIssues = async () =>
   Issue.find({ status: "Fixed" })
     .sort({ fixedAt: -1, updatedAt: -1 })
+    .populate({ path: "feedbacks.user", select: "name" })
     .lean();
 
 const updateIssueStatus = async (
@@ -81,6 +102,7 @@ const updateIssueStatus = async (
   status,
   rejectionReason = "",
   completionPhoto = "",
+  repairNote = "",
 ) => {
   const allowedStatuses = ["Pending", "In progress", "Fixed", "Invalid"];
   if (!allowedStatuses.includes(status)) {
@@ -98,11 +120,15 @@ const updateIssueStatus = async (
   if (status === "Fixed" && !completionPhoto) {
     throw new Error("A completion photo is required to mark an issue as fixed");
   }
+  if (typeof repairNote !== "string" || repairNote.length > 1000) {
+    throw new Error("Repair note must be 1000 characters or fewer");
+  }
 
   const update = {
     status,
     rejectionReason: status === "Invalid" ? rejectionReason.trim() : "",
     completionPhoto: status === "Fixed" ? completionPhoto : "",
+    repairNote: status === "Fixed" ? repairNote.trim() : "",
   };
   if (status === "Fixed") update.fixedAt = new Date();
   if (status !== "Fixed") update.fixedAt = null;
@@ -116,10 +142,50 @@ const updateIssueStatus = async (
   return issue;
 };
 
+const submitIssueFeedback = async (issueId, userId, comment) => {
+  if (typeof comment !== "string" || !comment.trim() || comment.length > 1000) {
+    throw new Error("Feedback must contain a comment of 1000 characters or fewer");
+  }
+
+  const existingIssue = await Issue.findOne({
+    _id: issueId,
+    status: "Fixed",
+    reporters: userId,
+  });
+  if (!existingIssue) {
+    const issue = await Issue.findById(issueId).select("status reporters");
+    if (!issue) throw new Error("Issue not found");
+    throw new Error("Only reporters can review a fixed issue");
+  }
+
+  const feedbackIndex = existingIssue.feedbacks.findIndex(
+    (entry) => String(entry.user) === String(userId),
+  );
+  if (feedbackIndex === -1) {
+    existingIssue.feedbacks.push({
+      user: userId,
+      comment: comment.trim(),
+      submittedAt: new Date(),
+      updatedAt: null,
+    });
+  } else {
+    existingIssue.feedbacks[feedbackIndex].comment = comment.trim();
+    existingIssue.feedbacks[feedbackIndex].updatedAt = new Date();
+  }
+
+  await existingIssue.save();
+
+  const feedback = existingIssue.feedbacks.find(
+    (entry) => String(entry.user) === String(userId),
+  );
+  return feedback;
+};
+
 export default {
   createIssue,
   getCompletedIssues,
   getMyReports,
   getPriorityList,
+  submitIssueFeedback,
   updateIssueStatus,
 };

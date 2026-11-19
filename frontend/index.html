@@ -6,6 +6,17 @@
     <meta name="theme-color" content="#f5f7f3" />
     <meta name="description" content="Sign in to report road damage and follow local repairs with Road Care." />
     <title>Road Care | Safer roads together</title>
+    <script>
+      (() => {
+        try {
+          const isDark = localStorage.getItem("road-care-theme") === "dark";
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+        } catch {
+          document.documentElement.style.colorScheme = "light";
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

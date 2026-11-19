@@ -1,5 +1,15 @@
 import mongoose from "mongoose";
 
+const issueFeedbackSchema = new mongoose.Schema(
+  {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    comment: { type: String, trim: true, maxlength: 1000, required: true },
+    submittedAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: null },
+  },
+  { _id: false },
+);
+
 const issueSchema = new mongoose.Schema(
   {
     locationName: { type: String, required: true, trim: true },
@@ -27,6 +37,8 @@ const issueSchema = new mongoose.Schema(
     description: { type: String, default: "" },
     photo: { type: String, default: "" },
     completionPhoto: { type: String, default: "" },
+    repairNote: { type: String, default: "", trim: true, maxlength: 1000 },
+    feedbacks: { type: [issueFeedbackSchema], default: [] },
     location: {
       lat: { type: Number, required: true },
       lng: { type: Number, required: true },

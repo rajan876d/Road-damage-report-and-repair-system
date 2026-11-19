@@ -99,7 +99,7 @@ function Sidebar({ user, isOpen, closeMenu, onLogout, isSigningOut }) {
 
 function Header({ user, isMenuOpen, toggleMenu }) {
   return (
-    <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-7">
+    <header className="resident-portal-header sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-7">
       <div className="flex items-center gap-3">
         <button
           aria-expanded={isMenuOpen}
@@ -169,7 +169,7 @@ export default function DashboardLayout() {
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <div className={`min-h-screen bg-slate-50 text-slate-900 ${isReportPage ? "report-layout" : ""}`}>
+    <div className={`resident-portal-shell min-h-screen bg-slate-50 text-slate-900 ${isReportPage ? "report-layout" : ""}`}>
       {isMenuOpen && (
         <button aria-label="Close navigation menu" className="fixed inset-0 z-40 bg-slate-950/40 md:hidden" onClick={closeMenu} type="button" />
       )}

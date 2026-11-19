@@ -68,10 +68,30 @@ const updateIssueStatus = async (req, res) => {
       req.body.status,
       req.body.rejectionReason ?? "",
       req.body.completionPhoto ?? "",
+      req.body.repairNote ?? "",
     );
     res.status(200).json(issue);
   } catch (err) {
     const status = err.message === "Issue not found" ? 404 : 400;
+    res.status(status).json({ message: err.message });
+  }
+};
+
+const submitIssueFeedback = async (req, res) => {
+  try {
+    const feedback = await issueService.submitIssueFeedback(
+      req.params.id,
+      req.user.id,
+      req.body.comment,
+    );
+    res.status(200).json({ feedback });
+  } catch (err) {
+    const status =
+      err.message === "Issue not found"
+        ? 404
+        : err.message === "Only reporters can review a fixed issue"
+          ? 403
+          : 400;
     res.status(status).json({ message: err.message });
   }
 };
@@ -90,6 +110,7 @@ export default {
   getCompletedIssues,
   getMyReports,
   getPriorityList,
+  submitIssueFeedback,
   updateIssueStatus,
   uploadPhoto,
 };

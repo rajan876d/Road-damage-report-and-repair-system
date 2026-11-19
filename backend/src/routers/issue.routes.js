@@ -15,4 +15,5 @@ router.get("/mine", auth, issuecontroller.getMyReports);
 router.get("/priority", auth, adminOnly, issuecontroller.getPriorityList);
 router.get("/completed", auth, adminOnly, issuecontroller.getCompletedIssues);
 router.patch("/:id/status", auth, adminOnly, issuecontroller.updateIssueStatus);
+router.patch("/:id/feedback", auth, issuecontroller.submitIssueFeedback);
 export default router;

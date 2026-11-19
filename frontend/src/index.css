@@ -696,3 +696,677 @@ html.dark .auth-switch a:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+.admin-review-shell main {
+  background: #080d19;
+}
+
+.admin-review-shell aside {
+  color: #d3dae7;
+}
+
+.admin-review-shell aside .text-slate-900,
+.admin-review-shell aside .text-slate-800 {
+  color: #e5eaf3;
+}
+
+.admin-review-shell aside .text-slate-600,
+.admin-review-shell aside .text-slate-500,
+.admin-review-shell aside .text-slate-400 {
+  color: #8996ae;
+}
+
+.admin-review-shell aside nav a.bg-indigo-50 {
+  background: #28224e;
+  color: #c4b5fd;
+}
+
+.admin-review-shell aside nav a:not(.bg-indigo-50):hover,
+.admin-review-shell aside button:hover {
+  background: #192338;
+  color: #e5eaf3;
+}
+
+.admin-review-theme {
+  color: #d3dae7;
+}
+
+.admin-review-theme .text-slate-900,
+.admin-review-theme .text-slate-800,
+.admin-review-theme .text-slate-700 {
+  color: #e5eaf3;
+}
+
+.admin-review-theme .text-slate-600,
+.admin-review-theme .text-slate-500 {
+  color: #8996ae;
+}
+
+.admin-review-theme .bg-white {
+  background: #101a2b;
+}
+
+.admin-review-theme .bg-slate-50,
+.admin-review-theme .bg-slate-100 {
+  background: #111c2e;
+}
+
+.admin-review-theme .border-slate-100,
+.admin-review-theme .border-slate-200 {
+  border-color: #26344c;
+}
+
+.admin-review-theme .hover\:border-indigo-200:hover {
+  border-color: #5142a4;
+}
+
+.admin-review-theme .bg-amber-50\/70 {
+  background: #171d2d;
+}
+
+.admin-review-theme .border-amber-200 {
+  border-color: #3d3544;
+}
+
+.admin-review-theme .bg-indigo-50\/70 {
+  background: #181a35;
+}
+
+.admin-review-theme .border-indigo-200 {
+  border-color: #37335e;
+}
+
+.admin-review-theme .text-amber-800,
+.admin-review-theme .text-indigo-800 {
+  color: #c4b5fd;
+}
+
+.admin-review-theme .text-amber-950,
+.admin-review-theme .text-indigo-950 {
+  color: #f1f0ff;
+}
+
+.admin-review-theme .bg-indigo-700 {
+  background: #6047e8;
+}
+
+.admin-review-theme .hover\:bg-indigo-800:hover {
+  background: #5038d4;
+}
+
+.admin-review-theme .text-indigo-700 {
+  color: #b6a8ff;
+}
+
+.admin-review-theme .bg-sky-100 {
+  background: #153449;
+}
+
+.admin-review-theme .text-sky-900 {
+  color: #8de5e7;
+}
+
+.admin-review-theme article span[aria-label^="Priority rank"] {
+  background: #28224e;
+  color: #b6a8ff;
+}
+
+.admin-review-theme [aria-label="Report overview"] > div {
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-review-theme [aria-label="Report overview"] > div::after {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  left: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: #9379ff;
+  content: "";
+}
+
+.admin-review-theme [aria-label="Report overview"] > div:nth-child(2)::after {
+  background: #f2bf4a;
+}
+
+.admin-review-theme [aria-label="Report overview"] > div:nth-child(3)::after {
+  background: #4ea8ff;
+}
+
+.admin-review-theme .hover\:text-indigo-900:hover {
+  color: #d4cbff;
+}
+
+.admin-review-theme [aria-label="Active road damage reports"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  align-items: start;
+}
+
+.admin-review-theme input[type="file"] {
+  border-color: #26344c;
+  background: #0c1422;
+  color: #a4afc2;
+}
+
+.admin-review-theme input[type="file"]::file-selector-button {
+  border-color: #26344c;
+  background: #18243a;
+  color: #c4b5fd;
+}
+
+.admin-review-theme input[type="file"]::file-selector-button:hover {
+  background: #28224e;
+}
+
+html.dark .resident-portal-shell {
+  background: #080d19;
+  color: #d3dae7;
+}
+
+html.dark .resident-portal-shell aside,
+html.dark .resident-portal-shell > div > header {
+  border-color: #26344c;
+  background: #101a2b;
+}
+
+html.dark .resident-portal-shell aside {
+  box-shadow: 18px 0 32px rgba(2, 6, 23, 0.12);
+}
+
+html.dark .resident-portal-shell main {
+  background: #080d19;
+}
+
+html.dark .resident-portal-shell footer {
+  border-color: #26344c;
+  color: #64748b;
+}
+
+html.dark .resident-portal-shell aside .text-slate-900,
+html.dark .resident-portal-shell aside .text-slate-800,
+html.dark .resident-portal-shell > div > header .text-slate-800,
+html.dark .resident-portal-shell > div > header .text-slate-700 {
+  color: #e5eaf3;
+}
+
+html.dark .resident-portal-shell aside .text-slate-600,
+html.dark .resident-portal-shell aside .text-slate-500,
+html.dark .resident-portal-shell aside .text-slate-400,
+html.dark .resident-portal-shell > div > header .text-slate-400 {
+  color: #8996ae;
+}
+
+html.dark .resident-portal-shell aside nav a.bg-blue-50 {
+  border: 1px solid #202d45;
+  background: #18243a;
+  color: #b6a8ff;
+}
+
+html.dark .resident-portal-shell aside nav a:not(.bg-blue-50):hover,
+html.dark .resident-portal-shell aside button:hover {
+  background: #192338;
+  color: #e5eaf3;
+}
+
+html.dark .resident-portal-shell aside .bg-blue-100,
+html.dark .resident-portal-shell > div > header .bg-blue-100 {
+  background: #18243a;
+  color: #b6a8ff;
+}
+
+html.dark .resident-reports-theme {
+  color: #d3dae7;
+}
+
+html.dark .resident-reports-theme .resident-report-card {
+  border-color: #26344c;
+  background: #101a2b;
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.12);
+}
+
+html.dark .resident-reports-theme .resident-report-card > div:first-child {
+  border-color: #26344c;
+  background: #111c2e;
+}
+
+html.dark .resident-reports-theme .text-slate-900,
+html.dark .resident-reports-theme .text-slate-800,
+html.dark .resident-reports-theme .text-slate-700,
+html.dark .resident-reports-theme .text-slate-600 {
+  color: #e5eaf3;
+}
+
+html.dark .resident-reports-theme .text-slate-500,
+html.dark .resident-reports-theme .text-slate-400 {
+  color: #8996ae;
+}
+
+html.dark .resident-reports-theme .bg-slate-50,
+html.dark .resident-reports-theme .bg-slate-50\/70,
+html.dark .resident-reports-theme .bg-slate-100 {
+  background: #111c2e;
+}
+
+html.dark .resident-reports-theme .bg-slate-800\/70,
+html.dark .resident-reports-theme .bg-slate-800\/40 {
+  background: #111c2e;
+}
+
+html.dark .resident-reports-theme .border-slate-100,
+html.dark .resident-reports-theme .border-slate-200,
+html.dark .resident-reports-theme .border-slate-700 {
+  border-color: #26344c;
+}
+
+html.dark .resident-reports-theme .bg-blue-50,
+html.dark .resident-reports-theme .bg-blue-950 {
+  background: #18243a;
+}
+
+html.dark .resident-reports-theme .text-blue-700,
+html.dark .resident-reports-theme .text-blue-300 {
+  color: #b6a8ff;
+}
+
+html.dark .resident-reports-theme .bg-emerald-50,
+html.dark .resident-reports-theme .bg-emerald-950\/40 {
+  background: #10231f;
+}
+
+html.dark .resident-reports-theme .border-emerald-200,
+html.dark .resident-reports-theme .border-emerald-900 {
+  border-color: #1f493e;
+}
+
+html.dark .resident-reports-theme .text-emerald-800,
+html.dark .resident-reports-theme .text-emerald-200,
+html.dark .resident-reports-theme .text-emerald-700,
+html.dark .resident-reports-theme .text-emerald-300 {
+  color: #75d9bd;
+}
+
+html.dark .resident-reports-theme .bg-rose-50,
+html.dark .resident-reports-theme .bg-rose-950\/40 {
+  background: #2a1823;
+}
+
+html.dark .resident-reports-theme .border-rose-200,
+html.dark .resident-reports-theme .border-rose-900 {
+  border-color: #56283a;
+}
+
+html.dark .resident-reports-theme textarea {
+  border-color: #26344c;
+  background: #0c1422;
+  color: #e5eaf3;
+}
+
+html.dark .resident-reports-theme textarea::placeholder {
+  color: #64748b;
+}
+
+html.dark .resident-reports-theme .resident-report-card dl.rounded-lg {
+  border: 1px solid #26344c;
+  background: #111c2e;
+}
+
+html.dark .resident-reports-theme [aria-label="Reported location"] + div,
+html.dark .resident-reports-theme .resident-report-card dl + div {
+  border-color: #26344c;
+}
+
+@media (min-width: 1280px) {
+  .resident-portal-shell main {
+    max-width: 1320px;
+  }
+}
+
+.resident-portal-shell,
+.resident-reports-theme {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.resident-portal-shell {
+  background: #f1f5f9;
+  color: #334155;
+  --resident-border: #dbe3ee;
+  --resident-panel: #ffffff;
+  --resident-panel-alt: #f8fafc;
+  --resident-muted: #64748b;
+  --resident-heading: #0f172a;
+  --resident-accent: #1d4ed8;
+}
+
+html.dark .resident-portal-shell {
+  background: #080d19;
+  color: #d3dae7;
+  --resident-border: #26344c;
+  --resident-panel: #101a2b;
+  --resident-panel-alt: #111c2e;
+  --resident-muted: #8996ae;
+  --resident-heading: #e5eaf3;
+  --resident-accent: #a99aff;
+}
+
+.resident-portal-shell aside,
+.resident-portal-shell > div > header {
+  border-color: var(--resident-border);
+  background: var(--resident-panel);
+}
+
+.resident-portal-shell aside {
+  width: 280px;
+  box-shadow: 18px 0 32px rgba(2, 6, 23, 0.12);
+}
+
+.resident-portal-shell > .min-h-screen {
+  padding-left: 280px;
+}
+
+.resident-portal-header {
+  height: 54px;
+  border-bottom-width: 1px;
+}
+
+.resident-portal-shell main {
+  background: #f1f5f9;
+}
+
+html.dark .resident-portal-shell main {
+  background: #080d19;
+}
+
+.resident-portal-shell aside .text-slate-900,
+.resident-portal-shell aside .text-slate-800,
+.resident-portal-shell > div > header .text-slate-800,
+.resident-portal-shell > div > header .text-slate-700 {
+  color: var(--resident-heading);
+}
+
+.resident-portal-shell aside .text-slate-600,
+.resident-portal-shell aside .text-slate-500,
+.resident-portal-shell aside .text-slate-400,
+.resident-portal-shell > div > header .text-slate-400 {
+  color: var(--resident-muted);
+}
+
+.resident-portal-shell aside nav a.bg-blue-50 {
+  border: 1px solid #dbe3ee;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+html.dark .resident-portal-shell aside nav a.bg-blue-50 {
+  border-color: #202d45;
+  background: #18243a;
+  color: #c4b5fd;
+}
+
+.resident-portal-shell aside nav a:not(.bg-blue-50):hover,
+.resident-portal-shell aside button:hover {
+  background: #192338;
+  color: #e5eaf3;
+}
+
+.resident-portal-shell aside .bg-blue-100,
+.resident-portal-shell > div > header .bg-blue-100 {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+html.dark .resident-portal-shell aside .bg-blue-100,
+html.dark .resident-portal-shell > div > header .bg-blue-100 {
+  background: #18243a;
+  color: #c4b5fd;
+}
+
+.resident-reports-theme {
+  width: 100%;
+  color: #334155;
+}
+
+html.dark .resident-reports-theme {
+  color: #d3dae7;
+}
+
+.resident-reports-theme .resident-page-eyebrow {
+  color: #a99aff;
+}
+
+.resident-reports-theme .resident-report-card {
+  border-color: var(--resident-border);
+  border-radius: 14px;
+  background: var(--resident-panel);
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.12);
+  font-size: 14px;
+}
+
+.resident-reports-theme .resident-report-card h2 {
+  font-size: 15px;
+}
+
+.resident-reports-theme .resident-report-card p,
+.resident-reports-theme .resident-report-card dd {
+  font-size: 13px;
+}
+
+.resident-reports-theme .resident-report-card h3,
+.resident-reports-theme .resident-report-card dt,
+.resident-reports-theme .resident-report-card button,
+.resident-reports-theme .resident-report-card textarea {
+  font-size: 12px;
+}
+
+.resident-reports-theme .resident-report-card > div:first-child {
+  min-height: 64px;
+  border-color: var(--resident-border);
+  background: var(--resident-panel-alt);
+  padding: 12px 20px;
+}
+
+.resident-reports-theme .resident-report-card > div.grid {
+  padding: 16px 20px 20px;
+}
+
+.resident-reports-theme .resident-report-card dl.rounded-lg {
+  margin: 0;
+  border: 1px solid var(--resident-border);
+  border-radius: 8px;
+  background: var(--resident-panel-alt);
+  padding: 10px 12px;
+}
+
+.resident-reports-theme .resident-report-card dl.rounded-lg dt {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resident-reports-theme .resident-report-card dl.rounded-lg dd {
+  margin-top: 3px;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.resident-reports-theme .resident-report-card .leaflet-container {
+  height: 190px;
+  border: 1px solid var(--resident-border);
+  border-radius: 8px;
+}
+
+html.dark .resident-reports-theme .resident-report-card dl.rounded-lg dt {
+  color: #8b99b0;
+}
+
+html.dark .resident-reports-theme .resident-report-card dl.rounded-lg dd {
+  color: #f1f5f9;
+}
+
+html.dark .resident-reports-theme .resident-report-card .leaflet-container {
+  filter: saturate(0.78) brightness(0.78);
+}
+
+.resident-reports-theme .text-slate-900,
+.resident-reports-theme .text-slate-800,
+.resident-reports-theme .text-slate-700,
+.resident-reports-theme .text-slate-600,
+.resident-reports-theme h1,
+.resident-reports-theme h2,
+.resident-reports-theme h3 {
+  color: var(--resident-heading);
+}
+
+.resident-reports-theme .text-slate-500,
+.resident-reports-theme .text-slate-400 {
+  color: var(--resident-muted);
+}
+
+.resident-reports-theme .bg-slate-50,
+.resident-reports-theme .bg-slate-50\/70,
+.resident-reports-theme .bg-slate-100,
+.resident-reports-theme .bg-slate-800\/70,
+.resident-reports-theme .bg-slate-800\/40 {
+  background: var(--resident-panel-alt);
+}
+
+.resident-reports-theme .border-slate-100,
+.resident-reports-theme .border-slate-200,
+.resident-reports-theme .border-slate-700,
+.resident-reports-theme .border-slate-300 {
+  border-color: var(--resident-border);
+}
+
+.resident-reports-theme .bg-blue-50,
+.resident-reports-theme .bg-blue-950 {
+  background: #eff6ff;
+}
+
+html.dark .resident-reports-theme .bg-blue-50,
+html.dark .resident-reports-theme .bg-blue-950 {
+  background: #18243a;
+}
+
+.resident-reports-theme .text-blue-700,
+.resident-reports-theme .text-blue-300 {
+  color: #1d4ed8;
+}
+
+html.dark .resident-reports-theme .text-blue-700,
+html.dark .resident-reports-theme .text-blue-300 {
+  color: #a99aff;
+}
+
+.resident-reports-theme .bg-emerald-50,
+.resident-reports-theme .bg-emerald-950\/40 {
+  background: #10231f;
+}
+
+.resident-reports-theme .border-emerald-200,
+.resident-reports-theme .border-emerald-900 {
+  border-color: #1f493e;
+}
+
+.resident-reports-theme .text-emerald-800,
+.resident-reports-theme .text-emerald-200,
+.resident-reports-theme .text-emerald-700,
+.resident-reports-theme .text-emerald-300 {
+  color: #75d9bd;
+}
+
+.resident-reports-theme textarea {
+  border-color: var(--resident-border);
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.resident-reports-theme textarea::placeholder {
+  color: #94a3b8;
+}
+
+html.dark .resident-reports-theme textarea {
+  background: #0c1422;
+  color: #e5eaf3;
+}
+
+html.dark .resident-reports-theme textarea::placeholder {
+  color: #64748b;
+}
+
+.resident-reports-theme .resident-report-card [class*="object-cover"] {
+  border-radius: 7px;
+}
+
+.resident-reports-theme .resident-evidence-section {
+  background: color-mix(in srgb, var(--resident-panel-alt) 82%, transparent);
+}
+
+.resident-reports-theme .resident-evidence-card {
+  background: color-mix(in srgb, var(--resident-panel) 92%, var(--resident-panel-alt));
+}
+
+@media (max-width: 767px) {
+  .resident-portal-shell aside {
+    width: 280px;
+  }
+
+  .resident-portal-shell > .min-h-screen {
+    padding-left: 0;
+  }
+
+  .resident-portal-header {
+    height: 64px;
+  }
+}
+
+html:not(.dark) .admin-review-shell main {
+  background: #f8fafc;
+  color: #334155;
+}
+
+html:not(.dark) .admin-review-shell aside {
+  border-color: #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+}
+
+html:not(.dark) .admin-review-theme {
+  color: #334155;
+}
+
+html:not(.dark) .admin-review-theme .text-slate-900,
+html:not(.dark) .admin-review-theme .text-slate-800,
+html:not(.dark) .admin-review-theme .text-slate-700 {
+  color: #0f172a;
+}
+
+html:not(.dark) .admin-review-theme .text-slate-600,
+html:not(.dark) .admin-review-theme .text-slate-500 {
+  color: #64748b;
+}
+
+html:not(.dark) .admin-review-theme .bg-white,
+html:not(.dark) .admin-review-theme .bg-slate-50,
+html:not(.dark) .admin-review-theme .bg-slate-100 {
+  background: #ffffff;
+}
+
+html:not(.dark) .admin-review-theme .border-slate-100,
+html:not(.dark) .admin-review-theme .border-slate-200 {
+  border-color: #e2e8f0;
+}
+
+html:not(.dark) .admin-review-theme .text-indigo-700,
+html:not(.dark) .admin-review-theme .text-indigo-800,
+html:not(.dark) .admin-review-theme .text-amber-800 {
+  color: #4f46e5;
+}
+
+html:not(.dark) .admin-review-theme .text-indigo-950,
+html:not(.dark) .admin-review-theme .text-amber-950 {
+  color: #312e81;
+}
