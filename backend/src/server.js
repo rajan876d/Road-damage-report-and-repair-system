@@ -4,6 +4,7 @@ import authRoutes from "./routers/auth.routes.js";
 import config from "./config/config.js";
 import connectDB from "./config/database.js";
 import issueRoutes from "./routers/issue.routes.js";
+import requestRoutes from "./routers/request.routes.js";
 
 connectDB();
 
@@ -15,6 +16,7 @@ app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/issues", issueRoutes);
+app.use("/api/requests", requestRoutes);
 
 
 app.listen(config.port, () => {
