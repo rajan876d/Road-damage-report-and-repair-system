@@ -52,6 +52,15 @@ const getPriorityList = async (req, res) => {
   }
 };
 
+const getReportedLocations = async (req, res) => {
+  try {
+    const locations = await issueService.getReportedLocations();
+    res.status(200).json(locations);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
+
 const getCompletedIssues = async (req, res) => {
   try {
     const list = await issueService.getCompletedIssues();
@@ -110,6 +119,7 @@ export default {
   getCompletedIssues,
   getMyReports,
   getPriorityList,
+  getReportedLocations,
   submitIssueFeedback,
   updateIssueStatus,
   uploadPhoto,

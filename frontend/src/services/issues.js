@@ -33,6 +33,9 @@ export const updateIssueStatus = async (
 export const getMyReports = async () =>
   readResponse(await fetch("/api/issues/mine", { credentials: "include" }));
 
+export const getReportedLocations = async () =>
+  readResponse(await fetch("/api/issues/locations", { credentials: "include" }));
+
 export const submitIssueFeedback = async (issueId, comment) =>
   readResponse(
     await fetch(`/api/issues/${issueId}/feedback`, {

@@ -137,9 +137,6 @@ export default function MyReports() {
           <h1 className="mt-1 text-[30px] font-bold leading-tight tracking-tight text-slate-900 dark:text-slate-100">
             My Reports
           </h1>
-          <p className="mt-1 text-[15px] text-slate-500">
-            View the reports you submitted and their latest status.
-          </p>
         </div>
         <Link
           className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800"
@@ -293,7 +290,6 @@ export default function MyReports() {
                                       },
                                     }))
                                   }
-                                  placeholder="Tell us how the repair turned out"
                                   required
                                   value={
                                     feedbackDrafts[report._id]?.comment ??
@@ -363,7 +359,6 @@ export default function MyReports() {
                                   },
                                 }))
                               }
-                              placeholder="Tell us how the repair turned out"
                               required
                               value={feedbackDrafts[report._id]?.comment ?? ""}
                             />

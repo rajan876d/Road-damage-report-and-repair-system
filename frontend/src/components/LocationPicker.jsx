@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import reportMarkerIcon from "./reportMarker";
+import existingReportPin from "../assets/existing-report-pin.svg";
+import { Icon } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const kathmandu = [27.7172, 85.324];
 const kathmanduBounds = [[27.64, 85.25], [27.78, 85.42]];
 const fieldClassName =
   "min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
+
+const existingReportIcon = new Icon({
+  iconUrl: existingReportPin,
+  iconSize: [40, 52],
+  iconAnchor: [20, 52],
+});
 
 function MapClickHandler({ onChange }) {
   useMapEvents({
@@ -33,7 +41,7 @@ function FlyToLocation({ location }) {
   return null;
 }
 
-export default function LocationPicker({ onChange, darkTheme = false }) {
+export default function LocationPicker({ onChange, darkTheme = false, existingLocations = [] }) {
   const [location, setLocation] = useState(null);
   const [mapFocus, setMapFocus] = useState(null);
   const [query, setQuery] = useState("");
@@ -200,6 +208,28 @@ export default function LocationPicker({ onChange, darkTheme = false }) {
         />
         <FlyToLocation location={mapFocus} />
         <MapClickHandler onChange={handleMapClick} />
+        {existingLocations.map((issue) => (
+          Number.isFinite(issue.location?.lat) &&
+          Number.isFinite(issue.location?.lng) ? (
+            <Marker
+              icon={existingReportIcon}
+              key={issue._id}
+              position={[issue.location.lat, issue.location.lng]}
+            >
+              <Popup>
+                <div className="min-w-36 text-xs">
+                  <p className="font-bold text-slate-800">Already reported</p>
+                  <p className="mt-1 text-slate-600">
+                    {issue.locationName || "Reported road damage"}
+                  </p>
+                  <p className="mt-1 text-slate-500">
+                    {issue.status} · {issue.reportCount ?? 1} report{(issue.reportCount ?? 1) === 1 ? "" : "s"}
+                  </p>
+                </div>
+              </Popup>
+            </Marker>
+          ) : null
+        ))}
         {location && (
           <Marker icon={reportMarkerIcon} position={[location.lat, location.lng]} />
         )}

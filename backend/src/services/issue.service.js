@@ -91,6 +91,14 @@ const getPriorityList = async () => {
     .sort((a, b) => b.score - a.score);
 };
 
+const getReportedLocations = async () =>
+  Issue.find({
+    status: { $in: ["Pending", "In progress"] },
+  })
+    .select("_id locationName damageType otherType status location reportCount")
+    .sort({ updatedAt: -1 })
+    .lean();
+
 const getCompletedIssues = async () =>
   Issue.find({ status: "Fixed" })
     .sort({ fixedAt: -1, updatedAt: -1 })
@@ -186,6 +194,7 @@ export default {
   getCompletedIssues,
   getMyReports,
   getPriorityList,
+  getReportedLocations,
   submitIssueFeedback,
   updateIssueStatus,
 };

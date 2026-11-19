@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LocationPicker from "../../components/LocationPicker";
-import { createRoadReport, uploadRoadPhoto } from "../../services/issues";
+import {
+  createRoadReport,
+  getReportedLocations,
+  uploadRoadPhoto,
+} from "../../services/issues";
 
 const fieldClassName =
   "report-field mt-2 min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950/40 px-3.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:opacity-60";
@@ -68,6 +72,7 @@ export default function Report() {
   const [photo, setPhoto] = useState(null);
   const [photoPreview, setPhotoPreview] = useState("");
   const [location, setLocation] = useState(null);
+  const [existingLocations, setExistingLocations] = useState([]);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isLocationNameEdited = useRef(false);
@@ -77,6 +82,22 @@ export default function Report() {
   useEffect(() => {
     return () => {
       if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getReportedLocations()
+      .then((locations) => {
+        if (isMounted) setExistingLocations(locations);
+      })
+      .catch(() => {
+        if (isMounted) setExistingLocations([]);
+      });
+
+    return () => {
+      isMounted = false;
     };
   }, []);
 
@@ -213,7 +234,6 @@ export default function Report() {
             <section className="report-card space-y-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:p-5">
               <div>
                 <h2 className="text-base font-semibold text-slate-100">1. Describe the issue</h2>
-                <p className="mt-1 text-xs text-slate-400">Choose the type of damage and add helpful details.</p>
               </div>
               <fieldset className="space-y-2">
                 <legend className={`${labelClassName} text-xs`}>Damage type *</legend>
@@ -243,13 +263,11 @@ export default function Report() {
                   value={description}
                 />
               </label>
-              <p className="-mt-2 text-xs text-slate-500">Include what you noticed and how it affects people using the road.</p>
             </section>
 
             <section className="report-card space-y-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:p-5">
               <div>
                 <h2 className="text-base font-semibold text-slate-100">2. Add road details</h2>
-                <p className="mt-1 text-xs text-slate-400">These details help put the issue in context.</p>
               </div>
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px]">
                 <label className={labelClassName}>
@@ -277,7 +295,6 @@ export default function Report() {
               </div>
               <fieldset className="space-y-2">
                 <legend className="text-xs font-semibold text-slate-300">Nearby features (optional)</legend>
-                <p className="text-xs text-slate-500">Select all that apply.</p>
                 <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
                   <input
                     checked={nearBusRoute}
@@ -354,12 +371,18 @@ export default function Report() {
           <section aria-labelledby="location-picker-title" className="report-card space-y-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:p-5">
             <div>
               <h2 className="text-base font-semibold text-slate-100" id="location-picker-title">3. Pin the location</h2>
-              <p className="mt-1 text-xs text-slate-400">Search Kathmandu, then click the map where the damage is located.</p>
+              {existingLocations.length > 0 && (
+                <p className="mt-2 flex items-center gap-2 text-xs text-slate-400">
+                  <span className="existing-report-marker-key" aria-hidden="true"></span>
+                  Red pins show locations that have already been reported.
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <p className="text-xs font-semibold text-slate-300">Location on map *</p>
               <LocationPicker
                 darkTheme
+                existingLocations={existingLocations}
                 onChange={(coordinates) => {
                   setLocation(coordinates);
                   isLocationNameEdited.current = false;
@@ -388,16 +411,12 @@ export default function Report() {
                 </p>
               </div>
             </div>
-            <p className="text-xs leading-5 text-slate-400">
-              Pin the damaged section of road, not your current location, unless you are at the site.
-            </p>
           </section>
         </div>
 
         <section className="report-card flex flex-col gap-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <h2 className="text-sm font-semibold text-slate-100">Ready to send your report?</h2>
-            <p className="mt-1 text-xs text-slate-400">Choose a map location and review your details before submitting.</p>
           </div>
           <div className="flex items-center gap-2 sm:shrink-0">
             <button

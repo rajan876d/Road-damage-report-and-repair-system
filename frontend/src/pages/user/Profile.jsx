@@ -174,7 +174,6 @@ export default function Profile() {
           </span>
           <div>
             <h2 className="text-lg font-bold text-slate-900">Account security</h2>
-            <p className="mt-1 text-sm text-slate-500">Use a strong password to protect your account.</p>
           </div>
         </div>
         <form className="space-y-4" onSubmit={handlePasswordSubmit}>
