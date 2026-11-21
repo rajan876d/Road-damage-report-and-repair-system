@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MapContainer, Marker, TileLayer } from "react-leaflet";
+import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import reportMarkerIcon from "../../components/reportMarker";
 import PhotoPreviewModal from "../../components/PhotoPreviewModal";
 import "leaflet/dist/leaflet.css";
@@ -51,6 +51,55 @@ function IssueLocationMap({ location }) {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <Marker icon={reportMarkerIcon} position={position} />
+    </MapContainer>
+  );
+}
+
+function ReportLocationsMap({ reports }) {
+  const mappedReports = reports.filter(
+    (issue) =>
+      Number.isFinite(issue.location?.lat) &&
+      Number.isFinite(issue.location?.lng),
+  );
+
+  if (!mappedReports.length) {
+    return (
+      <p className="rounded-xl border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500">
+        No report locations are available in this view.
+      </p>
+    );
+  }
+
+  return (
+    <MapContainer
+      center={[27.7172, 85.324]}
+      className="h-72 w-full rounded-xl"
+      scrollWheelZoom={false}
+      zoom={12}
+    >
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+      {mappedReports.map((issue) => (
+        <Marker
+          icon={reportMarkerIcon}
+          key={issue._id}
+          position={[issue.location.lat, issue.location.lng]}
+        >
+          <Popup>
+            <div className="text-xs">
+              <p className="font-bold text-slate-900">{getDamageTypeLabel(issue)}</p>
+              <p className="mt-1 text-slate-700">
+                {issue.locationName || "Location not provided"}
+              </p>
+              <p className="mt-1 text-slate-600">
+                {issue.status} · {issue.reportCount ?? 1} report{(issue.reportCount ?? 1) === 1 ? "" : "s"}
+              </p>
+            </div>
+          </Popup>
+        </Marker>
+      ))}
     </MapContainer>
   );
 }
@@ -260,7 +309,19 @@ export default function AdminManagement() {
           </div>
 
           {filteredIssues.length > 0 ? (
-            <section aria-label="Active road damage reports" className="grid gap-3">
+            <>
+              <section aria-label="Report locations" className="space-y-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="text-sm font-bold text-slate-800">Report locations</h2>
+                  <p className="text-xs text-slate-500">
+                    Showing {filteredIssues.length} report{filteredIssues.length === 1 ? "" : "s"} in this view
+                  </p>
+                </div>
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+                  <ReportLocationsMap reports={filteredIssues} />
+                </div>
+              </section>
+              <section aria-label="Active road damage reports" className="grid gap-3">
               {filteredIssues.map((issue, index) => {
                 const score = issue.score ?? issue.priorityScore ?? 0;
                 const mapExpanded = expandedMaps.has(issue._id);
@@ -502,7 +563,8 @@ export default function AdminManagement() {
                   </article>
                 );
               })}
-            </section>
+              </section>
+            </>
           ) : (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center">
               <h2 className="text-base font-semibold text-slate-800">No {statusFilter.toLowerCase()} reports</h2>

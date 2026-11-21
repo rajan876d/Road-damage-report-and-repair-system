@@ -7,6 +7,8 @@ import { getCurrentUser, logoutUser } from "../../services/auth";
 const navigationItems = [
   { to: "/report", label: "Report road", icon: "pin" },
   { to: "/my-reports", label: "My Reports", icon: "file" },
+  { to: "/my-requests", label: "My requests", icon: "file" },
+  { to: "/my-completed-facilities", label: "Completed facilities", icon: "check" },
   { to: "/notifications", label: "Notifications", icon: "bell" },
   { to: "/profile", label: "Profile", icon: "user" },
 ];

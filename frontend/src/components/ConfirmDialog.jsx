@@ -14,7 +14,7 @@ export default function ConfirmDialog({
     <div
       aria-labelledby="confirm-dialog-title"
       aria-modal="true"
-      className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/45 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1100] grid place-items-center bg-slate-950/45 p-4 backdrop-blur-sm"
       role="dialog"
     >
       <button

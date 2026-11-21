@@ -32,6 +32,27 @@ export const getPendingRequests = async () =>
     }),
   );
 
+export const getActiveRequests = async () =>
+  readResponse(
+    await fetch("/api/requests/active", {
+      credentials: "include",
+    }),
+  );
+
+export const getCompletedFacilityRequests = async () =>
+  readResponse(
+    await fetch("/api/requests/completed", {
+      credentials: "include",
+    }),
+  );
+
+export const getRequestHotspots = async () =>
+  readResponse(
+    await fetch("/api/requests/hotspots", {
+      credentials: "include",
+    }),
+  );
+
 export const reviewFacilityRequest = async (requestId, status, adminNote = "") =>
   readResponse(
     await fetch(`/api/requests/${requestId}/review`, {
@@ -41,3 +62,18 @@ export const reviewFacilityRequest = async (requestId, status, adminNote = "") =
       body: JSON.stringify({ status, adminNote }),
     }),
   );
+
+export const updateFacilityRequestStatus = async (requestId, status, completionNote = "", image = null) => {
+  const formData = new FormData();
+  formData.append("status", status);
+  formData.append("completionNote", completionNote);
+  if (image) formData.append("photo", image);
+
+  return readResponse(
+    await fetch(`/api/requests/${requestId}/status`, {
+      method: "PATCH",
+      credentials: "include",
+      body: formData,
+    }),
+  );
+};

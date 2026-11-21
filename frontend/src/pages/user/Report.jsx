@@ -6,6 +6,7 @@ import {
   getReportedLocations,
   uploadRoadPhoto,
 } from "../../services/issues";
+import { createFacilityRequest } from "../../services/requests";
 
 const fieldClassName =
   "report-field mt-2 min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950/40 px-3.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:opacity-60";
@@ -62,12 +63,14 @@ function ReportTypeIcon({ name }) {
 
 export default function Report() {
   const navigate = useNavigate();
+  const [submissionMode, setSubmissionMode] = useState("damage");
   const [locationName, setLocationName] = useState("");
   const [locationNameStatus, setLocationNameStatus] = useState("");
   const [roadType, setRoadType] = useState("Local");
   const [nearBusRoute, setNearBusRoute] = useState(false);
   const [nearSchoolOrHospital, setNearSchoolOrHospital] = useState(false);
   const [damageType, setDamageType] = useState("pothole");
+  const [requestType, setRequestType] = useState("zebra_crossing");
   const [description, setDescription] = useState("");
   const [photo, setPhoto] = useState(null);
   const [photoPreview, setPhotoPreview] = useState("");
@@ -186,6 +189,19 @@ export default function Report() {
     setIsSubmitting(true);
 
     try {
+      if (submissionMode === "request") {
+        const result = await createFacilityRequest({
+          requestType,
+          description: description.trim(),
+          locationName: locationName.trim(),
+          location: { lat: Number(location.lat), lng: Number(location.lng) },
+        });
+        navigate("/my-requests", {
+          state: { notice: result.message || "Your facility request has been submitted." },
+        });
+        return;
+      }
+
       const uploadedPhoto = photo ? await uploadRoadPhoto(photo) : null;
       const result = await createRoadReport({
         locationName: locationName.trim(),
@@ -211,9 +227,37 @@ export default function Report() {
     <div className="mx-auto max-w-6xl space-y-5 text-slate-100">
       <header>
         <p className="text-xs font-bold tracking-[0.16em] text-blue-300">COMMUNITY PORTAL / REPORT ROAD</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Report road damage</h1>
-        <p className="mt-1 text-sm text-slate-400">Tell us where the damage is and what you noticed. Help make every journey safer.</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          {submissionMode === "damage" ? "Report road damage" : "Request a new facility"}
+        </h1>
       </header>
+
+      <div className="report-mode-switch inline-flex rounded-xl border p-1" role="group" aria-label="Submission type">
+        {[
+          ["damage", "Report damage"],
+          ["request", "Request new facility"],
+        ].map(([mode, label]) => (
+          <button
+            aria-pressed={submissionMode === mode}
+            className={`report-mode-button min-h-10 rounded-lg px-4 text-sm font-semibold transition ${
+              submissionMode === mode
+                ? "bg-blue-600 text-white"
+                : ""
+            }`}
+            key={mode}
+            onClick={() => {
+              setSubmissionMode(mode);
+              setError("");
+              setLocationName("");
+              setLocationNameStatus("");
+              setLocation(null);
+            }}
+            type="button"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       <div className="report-card flex gap-3 rounded-lg border border-[#24334b] bg-[#121e31] px-4 py-3 text-xs leading-5 text-slate-300">
         <svg aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
@@ -231,6 +275,58 @@ export default function Report() {
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="grid items-start gap-4 xl:grid-cols-[1.15fr_0.95fr]">
           <div className="space-y-4">
+            {submissionMode === "request" ? (
+              <section className="report-card space-y-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:p-5">
+                <fieldset className="space-y-2">
+                  <legend className={`${labelClassName} text-xs`}>Request type *</legend>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    {[
+                      ["zebra_crossing", "Zebra crossing"],
+                      ["traffic_light", "Traffic light"],
+                      ["divider", "Divider"],
+                    ].map(([value, label]) => (
+                      <button
+                        aria-pressed={requestType === value}
+                        className={`min-h-12 rounded-lg border px-3 text-xs font-semibold transition ${
+                          requestType === value
+                            ? "border-blue-500 bg-blue-500/15 text-blue-200"
+                            : "border-slate-700 text-slate-300 hover:border-slate-600"
+                        }`}
+                        key={value}
+                        onClick={() => setRequestType(value)}
+                        type="button"
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                <label className={labelClassName}>
+                  Location name *
+                  <input
+                    className={fieldClassName}
+                    maxLength={160}
+                    onChange={(event) => {
+                      isLocationNameEdited.current = true;
+                      setLocationName(event.target.value);
+                      setLocationNameStatus("Using your edited location name.");
+                    }}
+                    required
+                    value={locationName}
+                  />
+                </label>
+                <label className={labelClassName}>
+                  Description <span className="font-normal text-slate-500">(optional)</span>
+                  <textarea
+                    className={`${fieldClassName} min-h-24 resize-y py-3`}
+                    maxLength={1000}
+                    onChange={(event) => setDescription(event.target.value)}
+                    value={description}
+                  />
+                </label>
+              </section>
+            ) : (
+            <>
             <section className="report-card space-y-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:p-5">
               <div>
                 <h2 className="text-base font-semibold text-slate-100">1. Describe the issue</h2>
@@ -366,6 +462,8 @@ export default function Report() {
                 )}
               </div>
             </section>
+            </>
+            )}
           </div>
 
           <section aria-labelledby="location-picker-title" className="report-card space-y-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:p-5">
@@ -416,12 +514,14 @@ export default function Report() {
 
         <section className="report-card flex flex-col gap-4 rounded-xl border border-[#24334b] bg-[#121e31] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">Ready to send your report?</h2>
+            <h2 className="text-sm font-semibold text-slate-100">
+              {submissionMode === "damage" ? "Ready to send your report?" : "Ready to submit your request?"}
+            </h2>
           </div>
           <div className="flex items-center gap-2 sm:shrink-0">
             <button
               className="report-cancel min-h-10 rounded-lg border border-slate-700 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-800"
-              onClick={() => navigate("/my-reports")}
+              onClick={() => navigate(submissionMode === "damage" ? "/my-reports" : "/my-requests")}
               type="button"
             >
               Cancel
@@ -432,8 +532,12 @@ export default function Report() {
               type="submit"
             >
               {isSubmitting
-                ? photo ? "Uploading photo and submitting..." : "Submitting report..."
-                : "Submit report"}
+                ? submissionMode === "damage" && photo
+                  ? "Uploading photo and submitting..."
+                  : "Submitting..."
+                : submissionMode === "damage"
+                  ? "Submit report"
+                  : "Submit request"}
             </button>
           </div>
         </section>

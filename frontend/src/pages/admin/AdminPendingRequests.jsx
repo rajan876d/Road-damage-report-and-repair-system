@@ -1,0 +1,257 @@
+import { useEffect, useState } from "react";
+import { Circle, MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import reportMarkerIcon from "../../components/reportMarker";
+import {
+  getPendingRequests,
+  getRequestHotspots,
+  reviewFacilityRequest,
+} from "../../services/requests";
+import AdminApprovedRequests from "./AdminApprovedRequests";
+
+const requestLabels = {
+  zebra_crossing: "Zebra crossing",
+  traffic_light: "Traffic light",
+  divider: "Divider",
+};
+
+export default function AdminPendingRequests({ embedded = false }) {
+  const [activeTab, setActiveTab] = useState("pending");
+  const [groups, setGroups] = useState([]);
+  const [hotspots, setHotspots] = useState([]);
+  const [adminNotes, setAdminNotes] = useState({});
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [updating, setUpdating] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    Promise.all([getPendingRequests(), getRequestHotspots()])
+      .then(([items, hotspotItems]) => {
+        if (isMounted) {
+          setGroups(items);
+          setHotspots(hotspotItems);
+        }
+      })
+      .catch((requestError) => {
+        if (isMounted) {
+          setError(requestError instanceof Error ? requestError.message : "Unable to load requests.");
+        }
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const reviewGroup = async (group, status) => {
+    const requestId = group.items?.[0]?._id;
+    if (!requestId) return;
+    setUpdating(requestId);
+    setError("");
+    setNotice("");
+    try {
+      await reviewFacilityRequest(requestId, status, adminNotes[requestId] ?? "");
+      setGroups((current) => current.filter((item) => item !== group));
+      const hotspotItems = await getRequestHotspots();
+      setHotspots(hotspotItems);
+      setNotice(status === "approved" ? "Request group approved." : "Request group rejected.");
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to review request.");
+    } finally {
+      setUpdating(null);
+    }
+  };
+
+  if (activeTab === "approved") {
+    return (
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold tracking-[0.16em] text-indigo-700">ADMIN WORKFLOW</p>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Facility requests</h1>
+          </div>
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+            <button
+              className="min-h-9 rounded-lg px-4 text-xs font-bold text-slate-600"
+              onClick={() => setActiveTab("pending")}
+              type="button"
+            >
+              Pending
+            </button>
+            <button
+              className="min-h-9 rounded-lg bg-indigo-700 px-4 text-xs font-bold text-white"
+              type="button"
+            >
+              Approved
+            </button>
+          </div>
+        </div>
+        <AdminApprovedRequests embedded />
+      </div>
+    );
+  }
+
+  return (
+    <div className="admin-review-theme space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold tracking-[0.16em] text-indigo-700">ADMIN REVIEW</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Facility requests</h1>
+        </div>
+        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+          <button
+            className="min-h-9 rounded-lg bg-indigo-700 px-4 text-xs font-bold text-white"
+            type="button"
+          >
+            Pending
+          </button>
+          <button
+            className="min-h-9 rounded-lg px-4 text-xs font-bold text-slate-600"
+            onClick={() => setActiveTab("approved")}
+            type="button"
+          >
+            Approved
+          </button>
+        </div>
+      </div>
+      {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error}</div>}
+      {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">{notice}</div>}
+
+      <section className="grid gap-3 lg:grid-cols-[minmax(0,1.7fr)_minmax(220px,0.6fr)]" aria-label="Request hotspots">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+          <MapContainer
+            center={[27.7172, 85.324]}
+            className="h-72 w-full rounded-xl"
+            scrollWheelZoom
+            zoom={12}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            {groups.flatMap((group) =>
+              group.items.map((item) => (
+                <Marker
+                  icon={reportMarkerIcon}
+                  key={item._id}
+                  position={[item.location.lat, item.location.lng]}
+                >
+                  <Popup>
+                    <div className="text-xs">
+                      <p className="font-bold text-slate-900">
+                        {requestLabels[item.requestType] || item.requestType}
+                      </p>
+                      <p className="mt-1 text-slate-700">
+                        {item.locationName || "Location not provided"}
+                      </p>
+                      {item.description && (
+                        <p className="mt-1 text-slate-600">{item.description}</p>
+                      )}
+                    </div>
+                  </Popup>
+                </Marker>
+              )),
+            )}
+            {hotspots.map((hotspot, index) => (
+              <Circle
+                center={[hotspot.center.lat, hotspot.center.lng]}
+                fillColor="#ef4444"
+                fillOpacity={0.22}
+                key={`${hotspot.center.lat}-${hotspot.center.lng}-${index}`}
+                pathOptions={{ color: "#dc2626", weight: 2 }}
+                radius={hotspot.radius}
+              >
+                <Popup>
+                  <div className="text-xs">
+                    <p className="font-bold text-slate-900">{hotspot.total} pending requests</p>
+                    <p className="mt-1 text-slate-700">
+                      {hotspot.types.map((type) => requestLabels[type] || type).join(", ")}
+                    </p>
+                  </div>
+                </Popup>
+              </Circle>
+            ))}
+          </MapContainer>
+        </div>
+        <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 className="text-sm font-bold text-slate-900">Hotspots</h2>
+          {hotspots.length ? (
+            <div className="mt-3 space-y-2">
+              {hotspots.map((hotspot, index) => (
+                <article
+                  className="rounded-lg border border-red-100 bg-red-50 px-3 py-2"
+                  key={`${hotspot.center.lat}-${hotspot.center.lng}-${index}`}
+                >
+                  <p className="text-xs font-bold text-red-800">Hotspot {index + 1}</p>
+                  <p className="mt-1 text-xs text-slate-700">
+                    {hotspot.types.map((type) => requestLabels[type] || type).join(", ")}
+                  </p>
+                  <p className="mt-1 text-[11px] font-semibold text-slate-500">
+                    {hotspot.total} request{hotspot.total === 1 ? "" : "s"}
+                  </p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-3 text-xs text-slate-500">No hotspots detected.</p>
+          )}
+        </aside>
+      </section>
+
+      {isLoading ? (
+        <p className="rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center text-sm text-slate-500">Loading requests...</p>
+      ) : groups.length ? (
+        <section
+          className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+          aria-label="Pending facility request clusters"
+        >
+          {groups.map((group) => {
+            const requestId = group.items?.[0]?._id;
+            const locationNames = [...new Set(group.items.map((item) => item.locationName).filter(Boolean))];
+            return (
+              <article
+                className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
+                key={`${group.requestType}-${group.center.lat}-${group.center.lng}`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900">{requestLabels[group.requestType] || group.requestType}</h2>
+                    <p className="mt-1 line-clamp-2 text-xs text-slate-600">{locationNames.join(", ") || "Location not provided"}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900">{group.count} request{group.count === 1 ? "" : "s"}</span>
+                  </div>
+                </div>
+                {group.items.some((item) => item.description) && (
+                  <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-xs leading-5 text-slate-600">{group.items.map((item) => item.description).filter(Boolean).join("\n")}</p>
+                )}
+                <label className="mt-3 block text-[11px] font-semibold text-slate-700">
+                  Admin note <span className="font-normal text-slate-500">(optional)</span>
+                  <textarea
+                    className="mt-1 min-h-12 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-xs font-normal text-slate-800 outline-none"
+                    maxLength={1000}
+                    onChange={(event) => setAdminNotes((current) => ({ ...current, [requestId]: event.target.value }))}
+                    value={adminNotes[requestId] ?? ""}
+                  />
+                </label>
+                <div className="mt-3 flex justify-end gap-2">
+                  <button className="min-h-8 rounded-lg border border-rose-200 px-2.5 text-xs font-semibold text-rose-700 disabled:opacity-60" disabled={updating === requestId} onClick={() => reviewGroup(group, "rejected")} type="button">Reject</button>
+                  <button className="min-h-8 rounded-lg bg-emerald-700 px-2.5 text-xs font-semibold text-white disabled:opacity-60" disabled={updating === requestId} onClick={() => reviewGroup(group, "approved")} type="button">{updating === requestId ? "Updating..." : "Approve"}</button>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      ) : (
+        <section className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center">
+          <h2 className="text-base font-semibold text-slate-800">No pending requests</h2>
+        </section>
+      )}
+    </div>
+  );
+}

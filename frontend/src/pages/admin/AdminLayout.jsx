@@ -18,6 +18,9 @@ export default function AdminLayout() {
   const location = useLocation();
   const isManagingUsers = location.pathname.startsWith("/admin/users");
   const isViewingCompleted = location.pathname.startsWith("/admin/completed");
+  const isViewingRequests =
+    location.pathname.startsWith("/admin/requests") ||
+    location.pathname.startsWith("/admin/approved-requests");
   const isReviewingReports = location.pathname === "/admin";
 
   useEffect(() => {
@@ -144,6 +147,14 @@ export default function AdminLayout() {
             <DashboardIcon className="size-5 shrink-0" name="user" />
             <span>Manage users</span>
           </NavLink>
+          <NavLink
+            className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition ${isActive ? "bg-indigo-50 text-indigo-800" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100"}`}
+            onClick={() => setIsMenuOpen(false)}
+            to="/admin/requests"
+          >
+            <DashboardIcon className="size-5 shrink-0" name="bell" />
+            <span>Facility requests</span>
+          </NavLink>
         </nav>
 
         <div className="mt-auto border-t border-slate-100 pt-4">
@@ -190,7 +201,13 @@ export default function AdminLayout() {
             <div>
               <p className="text-xs font-medium text-slate-400">Road Care / Admin</p>
               <p className={`mt-1 text-sm font-bold ${isReviewingReports ? "text-slate-100" : "text-slate-800"}`}>
-                {isManagingUsers ? "Manage users" : isViewingCompleted ? "Completed work" : "Report review"}
+                {isManagingUsers
+                  ? "Manage users"
+                  : isViewingCompleted
+                    ? "Completed work"
+                    : isViewingRequests
+                        ? "Facility requests"
+                      : "Report review"}
               </p>
             </div>
           </div>

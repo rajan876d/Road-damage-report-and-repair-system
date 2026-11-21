@@ -13,13 +13,15 @@ const requestSchema = new mongoose.Schema(
       lat: { type: Number, required: true, min: 27.64, max: 27.78 },
       lng: { type: Number, required: true, min: 85.25, max: 85.42 },
     },
-    nearSchoolOrHospital: { type: Boolean, default: false },
     status: {
       type: String,
-      enum: ["pending", "approved", "rejected"],
+      enum: ["pending", "approved", "in_progress", "completed", "rejected"],
       default: "pending",
     },
     adminNote: { type: String, trim: true, maxlength: 1000, default: "" },
+    completionNote: { type: String, trim: true, maxlength: 1000, default: "" },
+    completionImage: { type: String, default: "" },
+    completedAt: { type: Date, default: null },
     reportedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

@@ -1,4 +1,5 @@
 import requestService from "../services/request.service.js";
+import cloudinaryService from "../services/cloudinary.service.js";
 
 const createRequest = async (req, res) => {
   try {
@@ -30,6 +31,33 @@ const getClusteredPendingRequests = async (_req, res) => {
   }
 };
 
+const getClusteredActiveRequests = async (_req, res) => {
+  try {
+    const groups = await requestService.getClusteredActiveRequests();
+    res.status(200).json(groups);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
+
+const getCompletedRequests = async (_req, res) => {
+  try {
+    const requests = await requestService.getCompletedRequests();
+    res.status(200).json(requests);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
+
+const getHotspots = async (_req, res) => {
+  try {
+    const hotspots = await requestService.getHotspots();
+    res.status(200).json(hotspots);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
+
 const reviewRequest = async (req, res) => {
   try {
     const requests = await requestService.reviewRequest(
@@ -47,9 +75,44 @@ const reviewRequest = async (req, res) => {
   }
 };
 
+const updateRequestStatus = async (req, res) => {
+  try {
+    const imagePath = req.file
+      ? await cloudinaryService.uploadPhoto(req.file, "facility-request-completions")
+      : "";
+    const requests = await requestService.updateRequestStatus(
+      req.params.id,
+      req.body.status,
+      req.body.completionNote ?? "",
+      imagePath,
+    );
+    res.status(200).json({ message: "Request group status updated", requests });
+  } catch (err) {
+    if (err.code === "CLOUDINARY_NOT_CONFIGURED") {
+      res.status(500).json({ message: err.message });
+      return;
+    }
+    const providerStatus = Number(err.http_code);
+    if (Number.isInteger(providerStatus)) {
+      console.error("Cloudinary request completion upload failed:", {
+        httpCode: providerStatus,
+        message: err.message,
+      });
+      res.status(502).json({ message: "Cloudinary could not store the completion image." });
+      return;
+    }
+    const status = err.message === "Request not found" ? 404 : 400;
+    res.status(status).json({ message: err.message });
+  }
+};
+
 export default {
   createRequest,
   getMyRequests,
   getClusteredPendingRequests,
+  getClusteredActiveRequests,
+  getCompletedRequests,
+  getHotspots,
   reviewRequest,
+  updateRequestStatus,
 };

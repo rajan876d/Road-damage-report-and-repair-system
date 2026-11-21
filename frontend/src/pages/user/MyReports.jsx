@@ -51,7 +51,7 @@ function ReportMap({ location }) {
   return (
     <MapContainer
       center={position}
-      className="mt-3 h-40 w-full rounded-lg sm:h-44"
+      className="relative z-0 mt-3 h-40 w-full rounded-lg sm:h-44"
       scrollWheelZoom={false}
       zoom={16}
     >
@@ -73,6 +73,7 @@ export default function MyReports() {
   const [feedbackErrors, setFeedbackErrors] = useState({});
   const [submittingFeedback, setSubmittingFeedback] = useState(null);
   const [editingFeedback, setEditingFeedback] = useState({});
+  const [selectedReportTab, setSelectedReportTab] = useState("Pending");
 
   useEffect(() => {
     let isMounted = true;
@@ -129,6 +130,20 @@ export default function MyReports() {
     }
   };
 
+  const pendingReports = reports.filter((report) =>
+    ["Pending", "In progress"].includes(report.status),
+  );
+  const fixedReports = reports.filter((report) => report.status === "Fixed");
+  const otherReports = reports.filter(
+    (report) => !["Pending", "In progress", "Fixed"].includes(report.status),
+  );
+  const reportGroups = selectedReportTab === "Pending"
+    ? [
+        { title: "Pending and in progress", reports: pendingReports },
+        { title: "Other reports", reports: otherReports },
+      ]
+    : [{ title: "Fixed reports", reports: fixedReports }];
+
   return (
     <div className="resident-reports-theme mx-auto max-w-6xl space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
@@ -166,8 +181,48 @@ export default function MyReports() {
           Loading your reports...
         </p>
       ) : reports.length ? (
-        <section aria-label="Your submitted reports" className="space-y-3">
-          {reports.map((report) => (
+        <section aria-label="Your submitted reports" className="space-y-6">
+          <div
+            aria-label="Filter reports by status"
+            className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+            role="group"
+          >
+            {[
+              { label: "Pending", count: pendingReports.length },
+              { label: "Fixed", count: fixedReports.length },
+            ].map(({ label, count }) => (
+              <button
+                aria-pressed={selectedReportTab === label}
+                className={`min-h-10 rounded-lg px-4 text-sm font-semibold transition ${
+                  selectedReportTab === label
+                    ? "bg-blue-700 text-white"
+                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                }`}
+                key={label}
+                onClick={() => setSelectedReportTab(label)}
+                type="button"
+              >
+                {label}
+                <span className="ml-2 text-xs opacity-80">{count}</span>
+              </button>
+            ))}
+          </div>
+          {reportGroups.every((group) => group.reports.length === 0) ? (
+            <p className="rounded-xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
+              No {selectedReportTab.toLowerCase()} reports.
+            </p>
+          ) : reportGroups.map((group) => group.reports.length > 0 && (
+            <div className="space-y-3" key={group.title}>
+              <header className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                  {group.title}
+                </h2>
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {group.reports.length}
+                </span>
+              </header>
+              <div className="space-y-3">
+                {group.reports.map((report) => (
             <article
               className="resident-report-card overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
               key={report._id}
@@ -509,6 +564,9 @@ export default function MyReports() {
               </section>
 
             </article>
+                ))}
+              </div>
+            </div>
           ))}
         </section>
       ) : (

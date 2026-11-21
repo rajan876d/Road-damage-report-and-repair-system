@@ -1,7 +1,7 @@
 import { v2 as cloudinary } from "cloudinary";
 import config from "../config/config.js";
 
-const uploadPhoto = (file) => {
+const uploadPhoto = (file, folder = "road-damage-reports") => {
   const { cloudName, apiKey, apiSecret } = config.cloudinary;
   if (!cloudName || !apiKey || !apiSecret) {
     const error = new Error(
@@ -19,7 +19,7 @@ const uploadPhoto = (file) => {
 
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: "road-damage-reports", resource_type: "image" },
+      { folder, resource_type: "image" },
       (error, result) => {
         if (error) {
           reject(error);

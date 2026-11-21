@@ -50,6 +50,3 @@ export const clusterRequests = (requests, radius = 50) => {
   return groups;
 };
 
-export const supportScore = (group) =>
-  group.count * 2 +
-  (group.items.some((item) => item.nearSchoolOrHospital) ? 3 : 0);
