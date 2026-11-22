@@ -18,6 +18,7 @@ router.get("/my", auth, requestController.getMyRequests);
 router.get("/hotspots", auth, adminOnly, requestController.getHotspots);
 router.get("/pending", auth, adminOnly, requestController.getClusteredPendingRequests);
 router.get("/active", auth, adminOnly, requestController.getClusteredActiveRequests);
+router.delete("/:id", auth, requestController.deleteMyRequest);
 router.patch(
   "/:id/status",
   auth,

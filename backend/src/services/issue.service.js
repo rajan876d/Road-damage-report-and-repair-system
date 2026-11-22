@@ -74,6 +74,34 @@ const getMyReports = async (userId) => {
   });
 };
 
+const deleteMyReport = async (issueId, userId) => {
+  const deletedIssue = await Issue.findOneAndDelete({
+    _id: issueId,
+    status: "Pending",
+    $and: [{ reporters: userId }, { reporters: { $size: 1 } }],
+  });
+
+  if (deletedIssue) return { issueDeleted: true };
+
+  const updatedIssue = await Issue.findOneAndUpdate(
+    { _id: issueId, status: "Pending", reporters: userId },
+    { $pull: { reporters: userId }, $inc: { reportCount: -1 } },
+    { new: true },
+  );
+  if (updatedIssue) return { issueDeleted: false };
+
+  const issue = await Issue.findById(issueId).select("status reporters").lean();
+  if (!issue) throw new Error("Issue not found");
+  if (issue.status !== "Pending") {
+    throw new Error("Only pending reports can be deleted");
+  }
+  if (!issue.reporters.some((reporterId) => String(reporterId) === String(userId))) {
+    throw new Error("You can only delete reports you submitted");
+  }
+
+  throw new Error("Unable to delete the report. Please try again.");
+};
+
 const getPriorityList = async () => {
   const issues = await Issue.find({
     status: { $nin: ["Fixed", "Invalid"] },
@@ -191,6 +219,7 @@ const submitIssueFeedback = async (issueId, userId, comment) => {
 
 export default {
   createIssue,
+  deleteMyReport,
   getCompletedIssues,
   getMyReports,
   getPriorityList,

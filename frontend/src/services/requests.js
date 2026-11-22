@@ -25,6 +25,14 @@ export const getMyRequests = async () =>
     }),
   );
 
+export const deleteMyRequest = async (requestId) =>
+  readResponse(
+    await fetch(`/api/requests/${requestId}`, {
+      method: "DELETE",
+      credentials: "include",
+    }),
+  );
+
 export const getPendingRequests = async () =>
   readResponse(
     await fetch("/api/requests/pending", {

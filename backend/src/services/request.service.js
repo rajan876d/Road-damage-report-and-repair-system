@@ -15,6 +15,28 @@ const getMyRequests = async (userId) =>
     .sort({ createdAt: -1 })
     .lean();
 
+const deleteMyRequest = async (requestId, userId) => {
+  const deletedRequest = await Request.findOneAndDelete({
+    _id: requestId,
+    status: "pending",
+    reportedBy: userId,
+  });
+  if (deletedRequest) return;
+
+  const request = await Request.findById(requestId)
+    .select("status reportedBy")
+    .lean();
+  if (!request) throw new Error("Request not found");
+  if (String(request.reportedBy) !== String(userId)) {
+    throw new Error("You can only delete requests you submitted");
+  }
+  if (request.status !== "pending") {
+    throw new Error("Only pending requests can be deleted");
+  }
+
+  throw new Error("Unable to delete the request. Please try again.");
+};
+
 const getClusteredPendingRequests = async () => {
   const requests = await Request.find({ status: "pending" })
     .populate({ path: "reportedBy", select: "name email" })
@@ -122,6 +144,7 @@ const getHotspots = async () => {
 
 export default {
   createRequest,
+  deleteMyRequest,
   getMyRequests,
   getClusteredPendingRequests,
   getClusteredActiveRequests,

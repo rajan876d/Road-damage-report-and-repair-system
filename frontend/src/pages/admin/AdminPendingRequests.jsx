@@ -24,6 +24,7 @@ export default function AdminPendingRequests({ embedded = false }) {
   const [notice, setNotice] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [updating, setUpdating] = useState(null);
+  const [selectedRequestId, setSelectedRequestId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -47,6 +48,32 @@ export default function AdminPendingRequests({ embedded = false }) {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!selectedRequestId) return;
+
+    const selectedGroup = groups.find((group) =>
+      group.items.some((item) => item._id === selectedRequestId),
+    );
+    const groupId = selectedGroup?.items?.[0]?._id;
+    if (groupId) {
+      document
+        .getElementById(`facility-request-cluster-${groupId}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [groups, selectedRequestId]);
+
+  const orderedGroups = selectedRequestId
+    ? [...groups].sort((groupA, groupB) => {
+        const selectedA = groupA.items.some(
+          (item) => item._id === selectedRequestId,
+        );
+        const selectedB = groupB.items.some(
+          (item) => item._id === selectedRequestId,
+        );
+        return Number(selectedB) - Number(selectedA);
+      })
+    : groups;
 
   const reviewGroup = async (group, status) => {
     const requestId = group.items?.[0]?._id;
@@ -137,6 +164,9 @@ export default function AdminPendingRequests({ embedded = false }) {
             {groups.flatMap((group) =>
               group.items.map((item) => (
                 <Marker
+                  eventHandlers={{
+                    click: () => setSelectedRequestId(item._id),
+                  }}
                   icon={reportMarkerIcon}
                   key={item._id}
                   position={[item.location.lat, item.location.lng]}
@@ -177,6 +207,9 @@ export default function AdminPendingRequests({ embedded = false }) {
               </Circle>
             ))}
           </MapContainer>
+          <p className="px-2 pt-2 text-[11px] text-slate-500">
+            Click a pin to move its facility request to the top of the list.
+          </p>
         </div>
         <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <h2 className="text-sm font-bold text-slate-900">Hotspots</h2>
@@ -210,12 +243,20 @@ export default function AdminPendingRequests({ embedded = false }) {
           className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
           aria-label="Pending facility request clusters"
         >
-          {groups.map((group) => {
+          {orderedGroups.map((group) => {
             const requestId = group.items?.[0]?._id;
             const locationNames = [...new Set(group.items.map((item) => item.locationName).filter(Boolean))];
+            const isSelected = group.items.some(
+              (item) => item._id === selectedRequestId,
+            );
             return (
               <article
-                className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
+                className={`min-w-0 scroll-mt-24 rounded-xl border bg-white p-3 shadow-sm ${
+                  isSelected
+                    ? "border-indigo-500 ring-2 ring-indigo-200"
+                    : "border-slate-200"
+                }`}
+                id={`facility-request-cluster-${requestId}`}
                 key={`${group.requestType}-${group.center.lat}-${group.center.lng}`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">

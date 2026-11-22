@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import DashboardIcon from "../../components/DashboardIcon";
 import reportMarkerIcon from "../../components/reportMarker";
-import { getMyRequests } from "../../services/requests";
+import { deleteMyRequest, getMyRequests } from "../../services/requests";
 
 const requestLabels = {
   zebra_crossing: "Zebra crossing",
@@ -63,9 +63,22 @@ function RequestLocationMap({ location }) {
 
 export default function MyRequests() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [requests, setRequests] = useState([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [deletingRequestId, setDeletingRequestId] = useState(null);
+  const [selectedRequestTab, setSelectedRequestTab] = useState("Pending");
+
+  useEffect(() => {
+    if (!location.state?.notice) return undefined;
+
+    const timeout = window.setTimeout(() => {
+      navigate(location.pathname, { replace: true, state: null });
+    }, 1500);
+
+    return () => window.clearTimeout(timeout);
+  }, [location.key, location.pathname, location.state, navigate]);
 
   useEffect(() => {
     let isMounted = true;
@@ -81,6 +94,45 @@ export default function MyRequests() {
       isMounted = false;
     };
   }, []);
+
+  const handleDeleteRequest = async (request) => {
+    if (!window.confirm("Delete this pending request? This cannot be undone.")) {
+      return;
+    }
+
+    setError("");
+    setDeletingRequestId(request._id);
+    try {
+      await deleteMyRequest(request._id);
+      setRequests((current) =>
+        current.filter((item) => item._id !== request._id),
+      );
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to delete your request.",
+      );
+    } finally {
+      setDeletingRequestId(null);
+    }
+  };
+
+  const pendingRequests = requests.filter(
+    (request) => ["pending", "rejected"].includes(request.status),
+  );
+  const inProgressRequests = requests.filter((request) =>
+    ["approved", "in_progress"].includes(request.status),
+  );
+  const fixedRequests = requests.filter(
+    (request) => request.status === "completed",
+  );
+  const visibleRequestsByTab = {
+    Pending: pendingRequests,
+    "In progress": inProgressRequests,
+    Fixed: fixedRequests,
+  };
+  const visibleRequests = visibleRequestsByTab[selectedRequestTab];
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -101,7 +153,10 @@ export default function MyRequests() {
       </header>
 
       {location.state?.notice && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
+        <div
+          className="success-toast fixed bottom-4 right-4 z-[1200] max-w-sm rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-lg"
+          role="status"
+        >
           {location.state.notice}
         </div>
       )}
@@ -116,8 +171,36 @@ export default function MyRequests() {
           Loading your requests...
         </p>
       ) : requests.length ? (
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Your facility requests">
-          {requests.map((request) => (
+        <section aria-label="Your facility requests" className="space-y-4">
+          <div
+            aria-label="Filter requests by status"
+            className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+            role="group"
+          >
+            {[
+              { label: "Pending", count: pendingRequests.length },
+              { label: "In progress", count: inProgressRequests.length },
+              { label: "Fixed", count: fixedRequests.length },
+            ].map(({ label, count }) => (
+              <button
+                aria-pressed={selectedRequestTab === label}
+                className={`min-h-10 rounded-lg px-4 text-sm font-semibold transition ${
+                  selectedRequestTab === label
+                    ? "bg-blue-700 text-white"
+                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                }`}
+                key={label}
+                onClick={() => setSelectedRequestTab(label)}
+                type="button"
+              >
+                {label}
+                <span className="ml-2 text-xs opacity-80">{count}</span>
+              </button>
+            ))}
+          </div>
+          {visibleRequests.length ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {visibleRequests.map((request) => (
             <article
               className="resident-report-card min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900"
               key={request._id}
@@ -131,9 +214,23 @@ export default function MyRequests() {
                     {request.locationName}
                   </p>
                 </div>
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusClasses[request.status] || "bg-slate-100 text-slate-600"}`}>
-                  {statusLabels[request.status] || request.status}
-                </span>
+                <div className="flex items-center gap-2">
+                  {request.status === "pending" && (
+                    <button
+                      className="min-h-8 rounded-md border border-rose-200 px-3 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/40"
+                      disabled={deletingRequestId !== null}
+                      onClick={() => handleDeleteRequest(request)}
+                      type="button"
+                    >
+                      {deletingRequestId === request._id
+                        ? "Deleting..."
+                        : "Delete request"}
+                    </button>
+                  )}
+                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusClasses[request.status] || "bg-slate-100 text-slate-600"}`}>
+                    {statusLabels[request.status] || request.status}
+                  </span>
+                </div>
               </div>
               <section aria-label="Requested location" className="mt-3 min-w-0">
                 <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -175,7 +272,13 @@ export default function MyRequests() {
               )}
               <p className="mt-3 text-[11px] text-slate-500">Submitted {formatDate(request.createdAt)}</p>
             </article>
-          ))}
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
+              No {selectedRequestTab.toLowerCase()} requests.
+            </p>
+          )}
         </section>
       ) : (
         <section className="rounded-xl border border-dashed border-slate-300 px-5 py-12 text-center dark:border-slate-700">

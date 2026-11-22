@@ -69,7 +69,7 @@ export default function Report() {
   const [roadType, setRoadType] = useState("Local");
   const [nearBusRoute, setNearBusRoute] = useState(false);
   const [nearSchoolOrHospital, setNearSchoolOrHospital] = useState(false);
-  const [damageType, setDamageType] = useState("pothole");
+  const [damageType, setDamageType] = useState("");
   const [requestType, setRequestType] = useState("zebra_crossing");
   const [description, setDescription] = useState("");
   const [photo, setPhoto] = useState(null);
@@ -170,6 +170,11 @@ export default function Report() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+
+    if (submissionMode === "damage" && !damageType) {
+      setError("Please select a damage type.");
+      return;
+    }
 
     if (!locationName.trim()) {
       setError("Please enter a nearby location or landmark.");
@@ -331,7 +336,7 @@ export default function Report() {
               <div>
                 <h2 className="text-base font-semibold text-slate-100">1. Describe the issue</h2>
               </div>
-              <fieldset className="space-y-2">
+              <fieldset aria-required="true" className="space-y-2">
                 <legend className={`${labelClassName} text-xs`}>Damage type *</legend>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
                   {damageTypes.map((type) => (
@@ -339,7 +344,10 @@ export default function Report() {
                       aria-pressed={damageType === type.value}
                       className="report-choice flex min-h-[72px] min-w-0 items-center justify-center gap-2 rounded-lg border px-2 py-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                       key={type.value}
-                      onClick={() => setDamageType(type.value)}
+                      onClick={() => {
+                        setDamageType(type.value);
+                        setError("");
+                      }}
                       type="button"
                     >
                       <ReportTypeIcon name={type.icon} />

@@ -22,6 +22,23 @@ const getMyRequests = async (req, res) => {
   }
 };
 
+const deleteMyRequest = async (req, res) => {
+  try {
+    await requestService.deleteMyRequest(req.params.id, req.user.id);
+    res.status(200).json({ message: "Request deleted." });
+  } catch (err) {
+    const status =
+      err.message === "Request not found"
+        ? 404
+        : err.message === "You can only delete requests you submitted"
+          ? 403
+          : err.message === "Only pending requests can be deleted"
+            ? 409
+            : 400;
+    res.status(status).json({ message: err.message });
+  }
+};
+
 const getClusteredPendingRequests = async (_req, res) => {
   try {
     const groups = await requestService.getClusteredPendingRequests();
@@ -108,6 +125,7 @@ const updateRequestStatus = async (req, res) => {
 
 export default {
   createRequest,
+  deleteMyRequest,
   getMyRequests,
   getClusteredPendingRequests,
   getClusteredActiveRequests,

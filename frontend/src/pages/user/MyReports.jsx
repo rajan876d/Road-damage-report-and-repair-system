@@ -4,7 +4,12 @@ import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import reportMarkerIcon from "../../components/reportMarker";
 import DashboardIcon from "../../components/DashboardIcon";
-import { getMyReports, submitIssueFeedback } from "../../services/issues";
+import PhotoPreviewModal from "../../components/PhotoPreviewModal";
+import {
+  deleteMyReport,
+  getMyReports,
+  submitIssueFeedback,
+} from "../../services/issues";
 
 const damageTypeLabels = {
   pothole: "Pothole",
@@ -72,8 +77,10 @@ export default function MyReports() {
   const [feedbackDrafts, setFeedbackDrafts] = useState({});
   const [feedbackErrors, setFeedbackErrors] = useState({});
   const [submittingFeedback, setSubmittingFeedback] = useState(null);
+  const [deletingReportId, setDeletingReportId] = useState(null);
   const [editingFeedback, setEditingFeedback] = useState({});
   const [selectedReportTab, setSelectedReportTab] = useState("Pending");
+  const [previewPhoto, setPreviewPhoto] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -127,6 +134,33 @@ export default function MyReports() {
       }));
     } finally {
       setSubmittingFeedback(null);
+    }
+  };
+
+  const handleDeleteReport = async (report) => {
+    if (
+      !window.confirm(
+        "Delete your pending report? Your contribution will be removed, but other people's reports for the same issue will remain.",
+      )
+    ) {
+      return;
+    }
+
+    setError("");
+    setDeletingReportId(report._id);
+    try {
+      await deleteMyReport(report._id);
+      setReports((current) =>
+        current.filter((item) => item._id !== report._id),
+      );
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to delete your report.",
+      );
+    } finally {
+      setDeletingReportId(null);
     }
   };
 
@@ -241,13 +275,27 @@ export default function MyReports() {
                     </p>
                   </div>
                 </div>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                    statusClasses[report.status] || "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                  }`}
-                >
-                  {report.status || "Status unavailable"}
-                </span>
+                <div className="flex items-center gap-2">
+                  {report.status === "Pending" && (
+                    <button
+                      className="min-h-8 rounded-md border border-rose-200 px-3 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/40"
+                      disabled={deletingReportId !== null}
+                      onClick={() => handleDeleteReport(report)}
+                      type="button"
+                    >
+                      {deletingReportId === report._id
+                        ? "Deleting..."
+                        : "Delete report"}
+                    </button>
+                  )}
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                      statusClasses[report.status] || "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                    }`}
+                  >
+                    {report.status || "Status unavailable"}
+                  </span>
+                </div>
               </div>
 
               <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(230px,0.8fr)]">
@@ -536,16 +584,23 @@ export default function MyReports() {
                           )}
                         </div>
                         {photo ? (
-                          <a href={photo} rel="noreferrer" target="_blank">
+                          <button
+                            aria-label={`Open ${label.toLowerCase()} image preview`}
+                            className="block w-full text-left"
+                            onClick={() =>
+                              setPreviewPhoto({ title: label, alt, src: photo })
+                            }
+                            type="button"
+                          >
                             <img
                               alt={alt}
                               className="h-44 w-full rounded-md object-cover"
                               src={photo}
                             />
                             <span className="mt-2 block text-[11px] font-medium text-blue-700 dark:text-blue-300">
-                              View full image ↗
+                              View full image
                             </span>
-                          </a>
+                          </button>
                         ) : (
                           <p className="grid h-44 place-items-center rounded-md bg-slate-50 text-center text-[11px] text-slate-500 dark:bg-slate-800">
                             {label === "Before repair"
@@ -586,6 +641,10 @@ export default function MyReports() {
           </Link>
         </section>
       )}
+      <PhotoPreviewModal
+        onClose={() => setPreviewPhoto(null)}
+        photo={previewPhoto}
+      />
     </div>
   );
 }

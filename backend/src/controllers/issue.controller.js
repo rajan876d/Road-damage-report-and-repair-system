@@ -114,8 +114,30 @@ const getMyReports = async (req, res) => {
   }
 };
 
+const deleteMyReport = async (req, res) => {
+  try {
+    const result = await issueService.deleteMyReport(req.params.id, req.user.id);
+    res.status(200).json({
+      message: result.issueDeleted
+        ? "Report deleted."
+        : "Your report was removed from the shared issue.",
+    });
+  } catch (err) {
+    const status =
+      err.message === "Issue not found"
+        ? 404
+        : err.message === "You can only delete reports you submitted"
+          ? 403
+          : err.message === "Only pending reports can be deleted"
+            ? 409
+            : 400;
+    res.status(status).json({ message: err.message });
+  }
+};
+
 export default {
   createIssue,
+  deleteMyReport,
   getCompletedIssues,
   getMyReports,
   getPriorityList,

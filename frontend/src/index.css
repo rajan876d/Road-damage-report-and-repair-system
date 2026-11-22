@@ -1521,3 +1521,39 @@ html:not(.dark) .admin-review-theme input[type="file"]::file-selector-button {
 html:not(.dark) .admin-review-theme input[type="file"]::file-selector-button:hover {
   background: #e0e7ff;
 }
+
+.success-toast {
+  animation:
+    success-toast-enter 200ms ease-out both,
+    success-toast-exit 200ms ease-in 1300ms forwards;
+}
+
+@keyframes success-toast-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, -8px, 0) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes success-toast-exit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(8px, -4px, 0) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-toast {
+    animation: none;
+  }
+}

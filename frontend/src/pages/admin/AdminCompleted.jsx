@@ -97,13 +97,16 @@ export default function AdminCompleted() {
           </p>
         </div>
       ) : (
-        <section aria-label="Completed road damage reports" className="grid gap-3">
+        <section
+          aria-label="Completed road damage reports"
+          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+        >
           {issues.map((issue) => (
             <article
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+              className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
               key={issue._id}
             >
-              <div className="p-4 sm:p-5">
+              <div className="flex flex-1 flex-col p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -181,10 +184,10 @@ export default function AdminCompleted() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-4 border-t border-slate-100 pt-3">
+                <div className="mt-auto flex gap-3 border-t border-slate-100 pt-3">
                   {issue.photo && (
                     <button
-                      className="text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+                      className="inline-flex min-h-9 items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                       onClick={() =>
                         setPreviewPhoto({
                           src: issue.photo,
@@ -194,12 +197,12 @@ export default function AdminCompleted() {
                       }
                       type="button"
                     >
-                      View report photo
+                      Report image
                     </button>
                   )}
                   {issue.completionPhoto && (
                     <button
-                      className="text-xs font-semibold text-emerald-700 hover:text-emerald-900"
+                      className="inline-flex min-h-9 items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       onClick={() =>
                         setPreviewPhoto({
                           src: issue.completionPhoto,
@@ -209,7 +212,7 @@ export default function AdminCompleted() {
                       }
                       type="button"
                     >
-                      View finished road photo
+                      Finished image
                     </button>
                   )}
                 </div>

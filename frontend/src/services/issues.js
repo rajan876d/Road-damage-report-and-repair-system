@@ -33,6 +33,14 @@ export const updateIssueStatus = async (
 export const getMyReports = async () =>
   readResponse(await fetch("/api/issues/mine", { credentials: "include" }));
 
+export const deleteMyReport = async (issueId) =>
+  readResponse(
+    await fetch(`/api/issues/${issueId}`, {
+      method: "DELETE",
+      credentials: "include",
+    }),
+  );
+
 export const getReportedLocations = async () =>
   readResponse(await fetch("/api/issues/locations", { credentials: "include" }));
 
