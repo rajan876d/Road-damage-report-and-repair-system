@@ -5,7 +5,8 @@ import { markNotificationsAsRead } from "../../utils/notificationReadState";
 
 const damageTypeLabels = {
   pothole: "Pothole",
-  crack: "Road damage",
+  crack: "Cracks",
+  broken_edge: "Broken edge",
   waterlogging: "Water logging",
   other: "Other",
   zebra_crossing: "Zebra crossing",

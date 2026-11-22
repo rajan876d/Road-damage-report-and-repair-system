@@ -1,6 +1,7 @@
 const DAMAGE_TYPE_SEVERITY = {
   pothole: 1,
   crack: 0.6,
+  broken_edge: 0.6,
   waterlogging: 0.6,
   zebra_crossing: 0.3,
   traffic_sign: 0.3,
@@ -22,7 +23,12 @@ export const calculateScore = (issue, weights) => {
     DAMAGE_SIZE_SEVERITY.medium;
   const severity = damageSizeSeverity * 0.8 + damageTypeSeverity * 0.2;
 
-  let roadImportance = issue.roadType === "Main" ? 0.5 : 0.2;
+  let roadImportance =
+    issue.roadType === "Highway"
+      ? 0.75
+      : issue.roadType === "Main"
+        ? 0.5
+        : 0.2;
   if (issue.nearBusRoute) roadImportance += 0.25;
   if (issue.nearSchoolOrHospital) roadImportance += 0.25;
   roadImportance = Math.min(roadImportance, 1);

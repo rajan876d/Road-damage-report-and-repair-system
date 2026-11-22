@@ -13,7 +13,7 @@ const issueFeedbackSchema = new mongoose.Schema(
 const issueSchema = new mongoose.Schema(
   {
     locationName: { type: String, required: true, trim: true },
-    roadType: { type: String, enum: ["Main", "Local"], default: "Local" },
+    roadType: { type: String, enum: ["Main", "Local", "Highway"], default: "Local" },
     nearBusRoute: { type: Boolean, default: false },
     nearSchoolOrHospital: { type: Boolean, default: false },
     damageType: {
@@ -21,6 +21,7 @@ const issueSchema = new mongoose.Schema(
       enum: [
         "pothole",
         "crack",
+        "broken_edge",
         "waterlogging",
         "zebra_crossing",
         "traffic_sign",

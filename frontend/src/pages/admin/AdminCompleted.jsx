@@ -4,7 +4,8 @@ import PhotoPreviewModal from "../../components/PhotoPreviewModal";
 
 const DAMAGE_TYPE_LABELS = {
   pothole: "Pothole",
-  crack: "Road damage",
+  crack: "Cracks",
+  broken_edge: "Broken edge",
   waterlogging: "Water logging",
   zebra_crossing: "Zebra crossing",
   traffic_sign: "Traffic sign",

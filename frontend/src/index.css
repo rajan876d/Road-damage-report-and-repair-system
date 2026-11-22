@@ -745,13 +745,13 @@ html.dark .auth-switch a:hover {
   color: #8996ae;
 }
 
-.admin-review-shell aside nav a.bg-indigo-50 {
-  background: #28224e;
-  color: #c4b5fd;
+.admin-review-shell aside nav a.bg-blue-50 {
+  background: #172554;
+  color: #bfdbfe;
 }
 
-.admin-review-shell aside nav a:not(.bg-indigo-50):hover,
-.admin-review-shell aside button:hover {
+.admin-review-shell aside nav a:not(.bg-blue-50):hover,
+.admin-review-shell aside .admin-sidebar-toggle:hover {
   background: #192338;
   color: #e5eaf3;
 }
@@ -1393,13 +1393,13 @@ html:not(.dark) .admin-review-shell aside .text-slate-400 {
   color: #64748b;
 }
 
-html:not(.dark) .admin-review-shell aside nav a.bg-indigo-50 {
-  background: #eef2ff;
-  color: #4338ca;
+html:not(.dark) .admin-review-shell aside nav a.bg-blue-50 {
+  background: #eff6ff;
+  color: #1d4ed8;
 }
 
-html:not(.dark) .admin-review-shell aside nav a:not(.bg-indigo-50):hover,
-html:not(.dark) .admin-review-shell aside button:hover {
+html:not(.dark) .admin-review-shell aside nav a:not(.bg-blue-50):hover,
+html:not(.dark) .admin-review-shell aside .admin-sidebar-toggle:hover {
   background: #f1f5f9;
   color: #0f172a;
 }

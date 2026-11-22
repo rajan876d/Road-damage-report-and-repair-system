@@ -35,3 +35,23 @@ test("reports without a damage size use the medium severity level", () => {
 
   assert.equal(defaultScore, mediumScore);
 });
+
+test("broken edges use the same severity contribution as cracks", () => {
+  const crackScore = calculateScore({ ...issue, damageType: "crack" }, weights);
+  const brokenEdgeScore = calculateScore(
+    { ...issue, damageType: "broken_edge" },
+    weights,
+  );
+
+  assert.equal(brokenEdgeScore, crackScore);
+});
+
+test("highways receive greater road importance than main roads", () => {
+  const roadWeights = { ...weights, severity: 0, roadImportance: 1 };
+  const localScore = calculateScore({ ...issue, roadType: "Local" }, roadWeights);
+  const mainScore = calculateScore({ ...issue, roadType: "Main" }, roadWeights);
+  const highwayScore = calculateScore({ ...issue, roadType: "Highway" }, roadWeights);
+
+  assert.ok(localScore < mainScore);
+  assert.ok(mainScore < highwayScore);
+});

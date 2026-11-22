@@ -12,6 +12,7 @@ const reportSchema = new mongoose.Schema(
       enum: [
         "pothole",
         "crack",
+        "broken_edge",
         "waterlogging",
         "zebra_crossing",
         "traffic_sign",

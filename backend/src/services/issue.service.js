@@ -148,7 +148,7 @@ const getReportedLocations = async () =>
   Issue.find({
     status: { $in: ["Pending", "In progress"] },
   })
-    .select("_id locationName damageType otherType status location reportCount")
+    .select("_id locationName damageType otherType damageSeverity status location reportCount createdAt")
     .sort({ updatedAt: -1 })
     .lean();
 
