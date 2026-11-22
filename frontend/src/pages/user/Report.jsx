@@ -17,6 +17,12 @@ const damageTypes = [
   { value: "waterlogging", label: "Water logging", icon: "water" },
   { value: "other", label: "Other", icon: "other" },
 ];
+const damageSeverities = [
+  { value: "small", label: "Small" },
+  { value: "medium", label: "Medium" },
+  { value: "large", label: "Large" },
+];
+
 function ReportTypeIcon({ name }) {
   const icons = {
     pothole: (
@@ -70,6 +76,7 @@ export default function Report() {
   const [nearBusRoute, setNearBusRoute] = useState(false);
   const [nearSchoolOrHospital, setNearSchoolOrHospital] = useState(false);
   const [damageType, setDamageType] = useState("");
+  const [damageSeverity, setDamageSeverity] = useState("medium");
   const [requestType, setRequestType] = useState("zebra_crossing");
   const [description, setDescription] = useState("");
   const [photo, setPhoto] = useState(null);
@@ -214,6 +221,7 @@ export default function Report() {
         nearBusRoute,
         nearSchoolOrHospital,
         damageType,
+        damageSeverity,
         description: description.trim(),
         ...(uploadedPhoto ? { photo: uploadedPhoto.photo } : {}),
         location: { lat: Number(location.lat), lng: Number(location.lng) },
@@ -353,6 +361,22 @@ export default function Report() {
                       <ReportTypeIcon name={type.icon} />
                       <span className="text-xs font-semibold">{type.label}</span>
                       {damageType === type.value && <span aria-hidden="true" className="text-blue-300">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="space-y-2">
+                <legend className={`${labelClassName} text-xs`}>Damage size *</legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {damageSeverities.map((severity) => (
+                    <button
+                      aria-pressed={damageSeverity === severity.value}
+                      className="report-choice min-h-10 rounded-lg border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                      key={severity.value}
+                      onClick={() => setDamageSeverity(severity.value)}
+                      type="button"
+                    >
+                      {severity.label}
                     </button>
                   ))}
                 </div>

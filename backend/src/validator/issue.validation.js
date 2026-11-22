@@ -15,6 +15,7 @@ const createIssueSchema = z.object({
     "divider",
     "other",
   ]),
+  damageSeverity: z.enum(["small", "medium", "large"]).default("medium"),
   otherType: z.enum(["zebra_crossing", "traffic_sign", "footpath", "divider"]).optional(),
   description: z.string().optional(),
   photo: z.string().url().optional(),

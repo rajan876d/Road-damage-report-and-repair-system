@@ -98,8 +98,7 @@ html.dark .report-layout aside nav a.bg-blue-50 {
   color: #1d4ed8;
 }
 
-.report-layout aside nav a:hover,
-.report-layout aside button:hover {
+.report-layout aside nav a:not(.bg-blue-700):hover {
   background-color: color-mix(in srgb, var(--report-heading) 6%, var(--report-shell));
 }
 
@@ -836,11 +835,6 @@ html.dark .auth-switch a:hover {
   color: #8de5e7;
 }
 
-.admin-review-theme article span[aria-label^="Priority rank"] {
-  background: #28224e;
-  color: #b6a8ff;
-}
-
 .admin-review-theme [aria-label="Report overview"] > div {
   position: relative;
   overflow: hidden;
@@ -901,10 +895,6 @@ html.dark .resident-portal-shell > div > header {
   background: #101a2b;
 }
 
-html.dark .resident-portal-shell aside {
-  box-shadow: 18px 0 32px rgba(2, 6, 23, 0.12);
-}
-
 html.dark .resident-portal-shell main {
   background: #080d19;
 }
@@ -929,21 +919,21 @@ html.dark .resident-portal-shell > div > header .text-slate-400 {
 }
 
 html.dark .resident-portal-shell aside nav a.bg-blue-50 {
-  border: 1px solid #202d45;
+  border: 0;
   background: #18243a;
-  color: #b6a8ff;
+  color: #bfdbfe;
 }
 
 html.dark .resident-portal-shell aside nav a:not(.bg-blue-50):hover,
-html.dark .resident-portal-shell aside button:hover {
+html.dark .resident-portal-shell aside nav a:not(.bg-blue-50):focus-visible {
   background: #192338;
   color: #e5eaf3;
 }
 
 html.dark .resident-portal-shell aside .bg-blue-100,
 html.dark .resident-portal-shell > div > header .bg-blue-100 {
-  background: #18243a;
-  color: #b6a8ff;
+  background: #172554;
+  color: #bfdbfe;
 }
 
 html.dark .resident-reports-theme {
@@ -1086,17 +1076,7 @@ html.dark .resident-portal-shell {
   background: var(--resident-panel);
 }
 
-.resident-portal-shell aside {
-  width: 280px;
-  box-shadow: 18px 0 32px rgba(2, 6, 23, 0.12);
-}
-
-.resident-portal-shell > .min-h-screen {
-  padding-left: 280px;
-}
-
 .resident-portal-header {
-  height: 54px;
   border-bottom-width: 1px;
 }
 
@@ -1123,21 +1103,14 @@ html.dark .resident-portal-shell main {
 }
 
 .resident-portal-shell aside nav a.bg-blue-50 {
-  border: 1px solid #dbe3ee;
+  border: 0;
   background: #eff6ff;
   color: #1d4ed8;
 }
 
 html.dark .resident-portal-shell aside nav a.bg-blue-50 {
-  border-color: #202d45;
   background: #18243a;
-  color: #c4b5fd;
-}
-
-.resident-portal-shell aside nav a:not(.bg-blue-50):hover,
-.resident-portal-shell aside button:hover {
-  background: #192338;
-  color: #e5eaf3;
+  color: #bfdbfe;
 }
 
 .resident-portal-shell aside .bg-blue-100,
@@ -1148,8 +1121,8 @@ html.dark .resident-portal-shell aside nav a.bg-blue-50 {
 
 html.dark .resident-portal-shell aside .bg-blue-100,
 html.dark .resident-portal-shell > div > header .bg-blue-100 {
-  background: #18243a;
-  color: #c4b5fd;
+  background: #172554;
+  color: #bfdbfe;
 }
 
 .resident-reports-theme {
@@ -1351,14 +1324,6 @@ html.dark .resident-reports-theme textarea::placeholder {
 }
 
 @media (max-width: 767px) {
-  .resident-portal-shell aside {
-    width: 280px;
-  }
-
-  .resident-portal-shell > .min-h-screen {
-    padding-left: 0;
-  }
-
   .resident-portal-header {
     height: 64px;
   }
@@ -1491,11 +1456,6 @@ html:not(.dark) .admin-review-theme .bg-sky-100 {
 
 html:not(.dark) .admin-review-theme .text-sky-900 {
   color: #075985;
-}
-
-html:not(.dark) .admin-review-theme article span[aria-label^="Priority rank"] {
-  background: #eef2ff;
-  color: #4338ca;
 }
 
 html:not(.dark) .admin-review-theme .border-slate-700 {

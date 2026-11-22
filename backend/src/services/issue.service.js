@@ -3,6 +3,18 @@ import Weights from "../models/weights.js";
 import { calculateScore } from "../../algorithms/weightedSum.js";
 
 const REAPPEAR_DAYS = 90;
+const DAMAGE_SEVERITY_RANK = { small: 0, medium: 1, large: 2 };
+
+const withCurrentPriority = (issue, weights) => {
+  const score = calculateScore(issue, weights);
+  const currentIssue = {
+    ...issue,
+    damageSeverity: issue.damageSeverity ?? "medium",
+    score,
+  };
+  delete currentIssue.priorityScore;
+  return currentIssue;
+};
 
 const createIssue = async (userId, data) => {
   let issue = await Issue.findOne({
@@ -18,6 +30,16 @@ const createIssue = async (userId, data) => {
 
   if (issue) {
     issue.reportCount += 1;
+    const currentSeverity =
+      DAMAGE_SEVERITY_RANK[issue.damageSeverity] === undefined
+        ? "medium"
+        : issue.damageSeverity;
+    const submittedSeverity = data.damageSeverity ?? "medium";
+    issue.damageSeverity =
+      DAMAGE_SEVERITY_RANK[submittedSeverity] >
+      DAMAGE_SEVERITY_RANK[currentSeverity]
+        ? submittedSeverity
+        : currentSeverity;
     if (!issue.reporters.some((id) => String(id) === String(userId))) {
       issue.reporters.push(userId);
     }
@@ -46,21 +68,22 @@ const createIssue = async (userId, data) => {
   }
 
   issue.score = calculateScore(issue, weights);
-  issue.priorityScore = issue.score;
   await issue.save();
   return { issue, merged };
 };
 
 const getMyReports = async (userId) => {
-  const reports = await Issue.find({ reporters: userId })
-    .sort({ createdAt: -1 })
-    .lean();
+  const [reports, weights] = await Promise.all([
+    Issue.find({ reporters: userId }).sort({ createdAt: -1 }).lean(),
+    Weights.findOne(),
+  ]);
+  if (!weights) throw new Error("Weights are not set");
 
   return reports.map((report) => {
     const myFeedback = (report.feedbacks ?? []).find(
       (feedback) => String(feedback.user) === String(userId),
     );
-    const { feedbacks, ...safeReport } = report;
+    const { feedbacks, ...safeReport } = withCurrentPriority(report, weights);
     return {
       ...safeReport,
       myFeedback: myFeedback
@@ -103,18 +126,20 @@ const deleteMyReport = async (issueId, userId) => {
 };
 
 const getPriorityList = async () => {
-  const issues = await Issue.find({
-    status: { $nin: ["Fixed", "Invalid"] },
-  })
-    .populate({ path: "previousIssue", select: "fixedAt" })
-    .lean();
+  const [issues, weights] = await Promise.all([
+    Issue.find({ status: { $nin: ["Fixed", "Invalid"] } })
+      .populate({ path: "previousIssue", select: "fixedAt" })
+      .lean(),
+    Weights.findOne(),
+  ]);
+  if (!weights) throw new Error("Weights are not set");
+
   return issues
     .map((issue) => ({
-      ...issue,
+      ...withCurrentPriority(issue, weights),
       reappeared: issue.reappeared ?? false,
       previousIssue: issue.previousIssue ?? null,
       reappearCount: issue.reappearCount ?? 0,
-      score: issue.score ?? issue.priorityScore ?? 0,
     }))
     .sort((a, b) => b.score - a.score);
 };

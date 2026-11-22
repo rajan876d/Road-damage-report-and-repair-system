@@ -1,4 +1,4 @@
-const SEVERITY = {
+const DAMAGE_TYPE_SEVERITY = {
   pothole: 1,
   crack: 0.6,
   waterlogging: 0.6,
@@ -9,8 +9,18 @@ const SEVERITY = {
   other: 0.3,
 };
 
+const DAMAGE_SIZE_SEVERITY = {
+  small: 0.3,
+  medium: 0.6,
+  large: 1,
+};
+
 export const calculateScore = (issue, weights) => {
-  const severity = SEVERITY[issue.damageType] ?? 0.3;
+  const damageTypeSeverity = DAMAGE_TYPE_SEVERITY[issue.damageType] ?? 0.3;
+  const damageSizeSeverity =
+    DAMAGE_SIZE_SEVERITY[issue.damageSeverity ?? "medium"] ??
+    DAMAGE_SIZE_SEVERITY.medium;
+  const severity = damageSizeSeverity * 0.8 + damageTypeSeverity * 0.2;
 
   let roadImportance = issue.roadType === "Main" ? 0.5 : 0.2;
   if (issue.nearBusRoute) roadImportance += 0.25;

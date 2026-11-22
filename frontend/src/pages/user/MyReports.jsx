@@ -10,6 +10,10 @@ import {
   getMyReports,
   submitIssueFeedback,
 } from "../../services/issues";
+import {
+  getPriorityBadgeClasses,
+  getPriorityLabel,
+} from "../../utils/priority";
 
 const damageTypeLabels = {
   pothole: "Pothole",
@@ -300,14 +304,24 @@ export default function MyReports() {
 
               <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(230px,0.8fr)]">
                 <div className="min-w-0 space-y-4">
-                  <dl className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 px-3 py-3 dark:bg-slate-800/70">
+                  <dl className="grid grid-cols-2 gap-2 rounded-lg bg-slate-50 px-3 py-3 dark:bg-slate-800/70 sm:grid-cols-4">
                     <div>
                       <dt className="text-[10px] text-slate-500">Road type</dt>
                       <dd className="mt-1 text-sm font-medium text-slate-800 dark:text-slate-200">{report.roadType || "Local"}</dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] text-slate-500">Priority score</dt>
-                      <dd className="mt-1 text-sm font-medium text-slate-800 dark:text-slate-200">{report.priorityScore ?? "—"}</dd>
+                      <dt className="text-[10px] text-slate-500">Damage size</dt>
+                      <dd className="mt-1 text-sm font-medium capitalize text-slate-800 dark:text-slate-200">
+                        {report.damageSeverity || "Medium"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] text-slate-500">Priority</dt>
+                      <dd className="mt-1">
+                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${getPriorityBadgeClasses(report.score ?? 0)}`}>
+                          {getPriorityLabel(report.score ?? 0)}
+                        </span>
+                      </dd>
                     </div>
                     <div>
                       <dt className="text-[10px] text-slate-500">Community reports</dt>

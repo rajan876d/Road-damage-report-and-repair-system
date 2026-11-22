@@ -4,6 +4,10 @@ import reportMarkerIcon from "../../components/reportMarker";
 import PhotoPreviewModal from "../../components/PhotoPreviewModal";
 import "leaflet/dist/leaflet.css";
 import { getPriorityList, updateIssueStatus, uploadRoadPhoto } from "../../services/issues";
+import {
+  getPriorityBadgeClasses,
+  getPriorityLabel,
+} from "../../utils/priority";
 
 const formatDate = (date) =>
   date ? new Date(date).toLocaleString() : "Date unavailable";
@@ -159,7 +163,7 @@ export default function AdminManagement() {
   const pendingCount = issues.filter((issue) => issue.status === "Pending").length;
   const topScore = Math.max(
     0,
-    ...issues.map((issue) => issue.score ?? issue.priorityScore ?? 0),
+    ...issues.map((issue) => issue.score ?? 0),
   );
 
   const toggleMap = (issueId) => {
@@ -239,7 +243,7 @@ export default function AdminManagement() {
             Review reports
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            Active road damage, ranked by the score that helps guide repair decisions.
+            Active road damage, ordered by priority to guide repair decisions.
           </p>
         </div>
         <button
@@ -264,8 +268,8 @@ export default function AdminManagement() {
           </div>
           <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800">Highest priority</p>
-            <p className="mt-2 flex items-baseline gap-1 text-3xl font-bold tracking-tight text-indigo-950">
-              {topScore}<span className="text-sm font-semibold text-indigo-700">out of 100</span>
+            <p className="mt-2 text-3xl font-bold tracking-tight text-indigo-950">
+              {getPriorityLabel(topScore)}
             </p>
           </div>
         </section>
@@ -291,7 +295,7 @@ export default function AdminManagement() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-slate-800">Priority queue</h2>
-              <p className="mt-1 text-xs text-slate-500">Higher scores are listed first.</p>
+              <p className="mt-1 text-xs text-slate-500">Highest-priority reports are listed first.</p>
             </div>
             <div aria-label="Filter reports by status" className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group">
               {["All", "Pending", "In progress"].map((status) => (
@@ -322,8 +326,8 @@ export default function AdminManagement() {
                 </div>
               </section>
               <section aria-label="Active road damage reports" className="grid gap-3">
-              {filteredIssues.map((issue, index) => {
-                const score = issue.score ?? issue.priorityScore ?? 0;
+              {filteredIssues.map((issue) => {
+                const score = issue.score ?? 0;
                 const mapExpanded = expandedMaps.has(issue._id);
                 const previousFixDays = getDaysSince(issue.previousIssue?.fixedAt);
 
@@ -354,10 +358,10 @@ export default function AdminManagement() {
                           </div>
                           <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-slate-500">
                             <span
-                              aria-label={`Priority rank ${index + 1}, score ${score} out of 100`}
-                              className="rounded-full bg-slate-100 px-2 py-1 font-medium text-slate-500"
+                              aria-label={`Priority: ${getPriorityLabel(score)}`}
+                              className={`rounded-full px-2 py-1 font-medium ${getPriorityBadgeClasses(score)}`}
                             >
-                              Priority #{index + 1} · {score}/100
+                              Priority: {getPriorityLabel(score)}
                             </span>
                             <span>Reported {formatDate(issue.createdAt)}</span>
                           </div>
@@ -386,6 +390,10 @@ export default function AdminManagement() {
                             <div>
                               <p className="text-[11px] font-medium text-slate-500">Road type</p>
                               <p className="mt-0.5 font-semibold text-slate-800">{issue.roadType || "Local"}</p>
+                            </div>
+                            <div>
+                              <p className="text-[11px] font-medium text-slate-500">Damage size</p>
+                              <p className="mt-0.5 font-semibold capitalize text-slate-800">{issue.damageSeverity || "Medium"}</p>
                             </div>
                             <div className="col-span-2">
                               <p className="text-[11px] font-medium text-slate-500">Nearby</p>

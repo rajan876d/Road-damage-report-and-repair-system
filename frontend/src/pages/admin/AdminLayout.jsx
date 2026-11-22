@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import DashboardIcon from "../../components/DashboardIcon";
 import ConfirmDialog from "../../components/ConfirmDialog";
+import ThemeToggle from "../../components/ThemeToggle";
 import { getCurrentUser, logoutUser } from "../../services/auth";
 
 export default function AdminLayout() {
@@ -211,10 +212,13 @@ export default function AdminLayout() {
               </p>
             </div>
           </div>
-          <span className={`hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold sm:inline-flex ${isReviewingReports ? "bg-violet-950 text-violet-200" : "bg-indigo-50 text-indigo-800"}`}>
-            <span className={`size-2 rounded-full ${isReviewingReports ? "bg-violet-400" : "bg-indigo-600"}`} />
-            Administrator
-          </span>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <span className={`hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold sm:inline-flex ${isReviewingReports ? "bg-violet-950 text-violet-200" : "bg-indigo-50 text-indigo-800"}`}>
+              <span className={`size-2 rounded-full ${isReviewingReports ? "bg-violet-400" : "bg-indigo-600"}`} />
+              Administrator
+            </span>
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-7xl p-4 sm:p-7 lg:p-9">

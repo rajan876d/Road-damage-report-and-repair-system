@@ -165,7 +165,7 @@ export default function AdminCompleted() {
                   </section>
                 )}
 
-                <div className="mt-4 grid gap-3 border-t border-slate-100 pt-3 text-sm sm:grid-cols-3">
+                <div className="mt-4 grid gap-3 border-t border-slate-100 pt-3 text-sm sm:grid-cols-4">
                   <div>
                     <p className="text-[11px] font-medium text-slate-500">Reports</p>
                     <p className="mt-0.5 font-semibold text-slate-800">{issue.reportCount ?? 1}</p>
@@ -173,6 +173,10 @@ export default function AdminCompleted() {
                   <div>
                     <p className="text-[11px] font-medium text-slate-500">Road</p>
                     <p className="mt-0.5 font-semibold text-slate-800">{issue.roadType || "Local"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-medium text-slate-500">Damage size</p>
+                    <p className="mt-0.5 font-semibold capitalize text-slate-800">{issue.damageSeverity || "Medium"}</p>
                   </div>
                   <div>
                     <p className="text-[11px] font-medium text-slate-500">Coordinates</p>

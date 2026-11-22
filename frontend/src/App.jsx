@@ -13,12 +13,12 @@ import Profile from "./pages/user/Profile";
 import Register from "./pages/auth/Register";
 import Report from "./pages/user/Report";
 import CompletedFacilities from "./pages/CompletedFacilities";
-import ThemeToggle from "./components/ThemeToggle";
+import { ThemeInitializer } from "./components/ThemeToggle";
 
 export default function App() {
   return (
     <BrowserRouter>
-      <ThemeToggle />
+      <ThemeInitializer />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

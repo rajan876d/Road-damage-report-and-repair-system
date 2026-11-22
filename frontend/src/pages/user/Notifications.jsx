@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import DashboardIcon from "../../components/DashboardIcon";
 import { getMyReports } from "../../services/issues";
+import { markNotificationsAsRead } from "../../utils/notificationReadState";
 
 const damageTypeLabels = {
   pothole: "Pothole",
@@ -49,6 +50,7 @@ export default function Notifications() {
                 time: formatDate(report.updatedAt),
               })),
           );
+          markNotificationsAsRead(reports);
         }
       })
       .catch((requestError) => {

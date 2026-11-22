@@ -30,6 +30,11 @@ const issueSchema = new mongoose.Schema(
       ],
       required: true,
     },
+    damageSeverity: {
+      type: String,
+      enum: ["small", "medium", "large"],
+      default: "medium",
+    },
     otherType: {
       type: String,
       enum: ["zebra_crossing", "traffic_sign", "footpath", "divider"],
@@ -59,7 +64,6 @@ const issueSchema = new mongoose.Schema(
     },
     reappearCount: { type: Number, default: 0 },
     score: { type: Number, default: 0 },
-    priorityScore: { type: Number, default: 0 },
     fixedAt: { type: Date, default: null },
   },
   { timestamps: true },
