@@ -129,6 +129,7 @@ const getPriorityList = async () => {
   const [issues, weights] = await Promise.all([
     Issue.find({ status: { $nin: ["Fixed", "Invalid"] } })
       .populate({ path: "previousIssue", select: "fixedAt" })
+      .populate({ path: "reporters", select: "name email" })
       .lean(),
     Weights.findOne(),
   ]);
@@ -156,6 +157,7 @@ const getCompletedIssues = async () =>
   Issue.find({ status: "Fixed" })
     .sort({ fixedAt: -1, updatedAt: -1 })
     .populate({ path: "feedbacks.user", select: "name" })
+    .populate({ path: "reporters", select: "name email" })
     .lean();
 
 const updateIssueStatus = async (
