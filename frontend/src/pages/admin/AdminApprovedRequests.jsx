@@ -126,6 +126,14 @@ export default function AdminApprovedRequests({ embedded = false }) {
                     {group.items.map((item) => item.description).filter(Boolean).join("\n")}
                   </p>
                 )}
+                <p className="mt-3 text-xs text-slate-600">
+                  <span className="font-semibold text-slate-800">Reported by:</span>{" "}
+                  {[...new Set(
+                    group.items
+                      .map((item) => typeof item.reportedBy === "object" ? item.reportedBy?.name : "")
+                      .filter(Boolean),
+                  )].join(", ") || `${group.count} reporter${group.count === 1 ? "" : "s"}`}
+                </p>
                 <div className="mt-4 flex flex-wrap justify-end gap-2">
                   <button
                     className="min-h-9 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white disabled:opacity-60"

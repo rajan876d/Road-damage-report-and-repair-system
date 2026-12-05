@@ -66,7 +66,10 @@ const getClusteredActiveRequests = async () => {
 };
 
 const getCompletedRequests = async () =>
-  Request.find({ status: "completed" }).sort({ completedAt: -1 }).lean();
+  Request.find({ status: "completed" })
+    .sort({ completedAt: -1 })
+    .populate({ path: "reportedBy", select: "name email" })
+    .lean();
 
 const reviewRequest = async (requestId, status, adminNote = "") => {
   const request = await Request.findById(requestId);

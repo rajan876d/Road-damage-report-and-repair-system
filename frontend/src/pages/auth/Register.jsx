@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Link from "../../components/Link";
+import BrandLogo from "../../components/BrandLogo";
 import { registerUser } from "../../services/auth";
 
 export default function Register() {
@@ -79,17 +80,13 @@ export default function Register() {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="register-title">
-        <div className="auth-brand" aria-hidden="true">
-          <svg viewBox="0 0 48 48" role="img">
-            <rect x="4" y="4" width="40" height="40" rx="12" />
-            <path d="M17 11 13 37M31 11l4 26M24 12v5m0 6v5m0 6v5" />
-            <circle cx="31" cy="30" r="2.5" />
-          </svg>
+        <div className="auth-brand">
+          <BrandLogo className="h-full w-full" />
         </div>
-        <p className="auth-eyebrow">ROAD CARE PORTAL</p>
+        <p className="auth-eyebrow">SADAK SEWA PORTAL</p>
         <h1 id="register-title">Create your account</h1>
         <p className="auth-subtitle">
-          Join your community in making local roads safer.
+          Join your community in making roads safer.
         </p>
 
         {error && (

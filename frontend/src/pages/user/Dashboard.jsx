@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import ConfirmDialog from "../../components/ConfirmDialog";
+import BrandLogo from "../../components/BrandLogo";
 import ThemeToggle from "../../components/ThemeToggle";
 import { getMyReports } from "../../services/issues";
 import { getMyRequests } from "../../services/requests";
@@ -125,21 +126,19 @@ function Sidebar({
     >
       <div className={`flex items-center py-5 ${sidebarPadding} ${isCollapsed ? "flex-col gap-3" : "justify-between gap-2"}`}>
         <NavLink
-          aria-label="Road Care Community portal"
+          aria-label="Sadak Sewa Community portal"
           className={`flex min-w-0 items-center gap-3 rounded-xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
             isCollapsed ? "justify-center px-0" : "px-2"
           }`}
           onClick={closeMenu}
-          title={isCollapsed ? "Road Care Community portal" : undefined}
+          title={isCollapsed ? "Sadak Sewa Community portal" : undefined}
           to="/report"
         >
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-700 text-white shadow-sm shadow-blue-900/20">
-            <MapPin aria-hidden="true" className="h-6 w-6" />
-          </span>
+          <BrandLogo />
           {!isCollapsed && (
             <span className="min-w-0">
               <span className="block truncate text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                Road Care
+                Sadak Sewa
               </span>
               <span className="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400">
                 Community portal
@@ -294,7 +293,7 @@ function Header({ user, isMenuOpen, toggleMenu }) {
           )}
         </button>
         <div>
-          <p className="text-xs font-medium text-slate-400 dark:text-slate-500">Road Care / Community</p>
+          <p className="text-xs font-medium text-slate-400 dark:text-slate-500">Sadak Sewa / Community</p>
           <p className="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100">Resident portal</p>
         </div>
       </div>
@@ -316,11 +315,12 @@ export default function DashboardLayout() {
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
-    () => window.localStorage.getItem("road-care-sidebar-collapsed") === "true",
+    () => window.localStorage.getItem("sadak-sewa-sidebar-collapsed") === "true",
   );
   const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= 768);
   const [pendingRequestCount, setPendingRequestCount] = useState(0);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [myReports, setMyReports] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
   const isReportPage = location.pathname === "/report";
@@ -347,7 +347,7 @@ export default function DashboardLayout() {
 
   useEffect(() => {
     window.localStorage.setItem(
-      "road-care-sidebar-collapsed",
+      "sadak-sewa-sidebar-collapsed",
       String(isSidebarCollapsed),
     );
   }, [isSidebarCollapsed]);
@@ -377,7 +377,10 @@ export default function DashboardLayout() {
 
     getMyReports()
       .then((reports) => {
-        if (active) setUnreadNotificationCount(getUnreadNotificationCount(reports));
+        if (active) {
+          setMyReports(reports);
+          setUnreadNotificationCount(getUnreadNotificationCount(reports));
+        }
       })
       .catch((requestError) => {
         if (active) {
@@ -447,7 +450,7 @@ export default function DashboardLayout() {
         message="You will need to sign in again to access your reports and account."
         onCancel={() => setIsLogoutDialogOpen(false)}
         onConfirm={logout}
-        title="Sign out of Road Care?"
+        title="Sign out of Sadak Sewa?"
       />
       <div className="min-w-0 flex-1">
         <Header
@@ -461,7 +464,7 @@ export default function DashboardLayout() {
               {error}
             </div>
           )}
-          <Outlet context={{ user, setUser }} />
+          <Outlet context={{ user, setUser, myReports }} />
           <footer className="mt-10 border-t border-slate-200 pt-5 text-center text-xs text-slate-400">
             A safer road network starts with your report.
           </footer>

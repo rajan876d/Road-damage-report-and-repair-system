@@ -172,6 +172,14 @@ export default function AdminCompleted() {
                     <p className="mt-0.5 font-semibold text-slate-800">{issue.reportCount ?? 1}</p>
                   </div>
                   <div>
+                    <p className="text-[11px] font-medium text-slate-500">Reported by</p>
+                    <p className="mt-0.5 truncate font-semibold text-slate-800" title={
+                      [...new Set((issue.reporters ?? []).map((reporter) => reporter?.name).filter(Boolean))].join(", ")
+                    }>
+                      {[...new Set((issue.reporters ?? []).map((reporter) => reporter?.name).filter(Boolean))].join(", ") || "Unknown reporter"}
+                    </p>
+                  </div>
+                  <div>
                     <p className="text-[11px] font-medium text-slate-500">Road</p>
                     <p className="mt-0.5 font-semibold text-slate-800">{issue.roadType || "Local"}</p>
                   </div>

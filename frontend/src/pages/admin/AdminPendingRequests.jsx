@@ -271,6 +271,14 @@ export default function AdminPendingRequests({ embedded = false }) {
                 {group.items.some((item) => item.description) && (
                   <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-xs leading-5 text-slate-600">{group.items.map((item) => item.description).filter(Boolean).join("\n")}</p>
                 )}
+                <p className="mt-3 text-xs text-slate-600">
+                  <span className="font-semibold text-slate-800">Reported by:</span>{" "}
+                  {[...new Set(
+                    group.items
+                      .map((item) => typeof item.reportedBy === "object" ? item.reportedBy?.name : "")
+                      .filter(Boolean),
+                  )].join(", ") || `${group.count} reporter${group.count === 1 ? "" : "s"}`}
+                </p>
                 <label className="mt-3 block text-[11px] font-semibold text-slate-700">
                   Admin note <span className="font-normal text-slate-500">(optional)</span>
                   <textarea

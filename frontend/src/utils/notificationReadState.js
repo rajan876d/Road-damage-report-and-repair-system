@@ -1,5 +1,5 @@
-const STORAGE_KEY = "road-care-read-notification-ids";
-export const NOTIFICATIONS_READ_EVENT = "road-care:notifications-read";
+const STORAGE_KEY = "sadak-sewa-read-notification-ids";
+export const NOTIFICATIONS_READ_EVENT = "sadak-sewa:notifications-read";
 
 const getReadNotificationIds = () =>
   new Set(

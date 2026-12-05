@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Link from "../../components/Link";
+import BrandLogo from "../../components/BrandLogo";
 import { loginUser } from "../../services/auth";
 
 export default function Login() {
@@ -55,17 +56,13 @@ export default function Login() {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="login-title">
-        <div className="auth-brand" aria-hidden="true">
-          <svg viewBox="0 0 48 48" role="img">
-            <rect x="4" y="4" width="40" height="40" rx="12" />
-            <path d="M17 11 13 37M31 11l4 26M24 12v5m0 6v5m0 6v5" />
-            <circle cx="31" cy="30" r="2.5" />
-          </svg>
+        <div className="auth-brand">
+          <BrandLogo className="h-full w-full" />
         </div>
-        <p className="auth-eyebrow">ROAD CARE PORTAL</p>
-        <h1 id="login-title">Welcome back</h1>
+        <p className="auth-eyebrow">SADAK SEWA PORTAL</p>
+        <h1 id="login-title">Sign in</h1>
         <p className="auth-subtitle">
-          Sign in to report road damage and follow repairs in your ward.
+          Sign in to report road damage.
         </p>
 
         {error && (
@@ -130,7 +127,7 @@ export default function Login() {
         </form>
 
         <p className="auth-switch">
-          New to Road Care? <Link to="/register">Create an account</Link>
+          New to Sadak Sewa? <Link to="/register">Create an account</Link>
         </p>
         <p className="auth-footer">A safer road network starts with your report.</p>
       </section>

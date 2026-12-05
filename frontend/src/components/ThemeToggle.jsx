@@ -3,7 +3,7 @@ import { Moon, Sun } from "lucide-react";
 
 export function ThemeInitializer() {
   useEffect(() => {
-    const isDark = window.localStorage.getItem("road-care-theme") === "dark";
+    const isDark = window.localStorage.getItem("sadak-sewa-theme") === "dark";
     document.documentElement.classList.toggle("dark", isDark);
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
   }, []);
@@ -13,13 +13,13 @@ export function ThemeInitializer() {
 
 export default function ThemeToggle() {
   const [isDark, setIsDark] = useState(
-    () => window.localStorage.getItem("road-care-theme") === "dark",
+    () => window.localStorage.getItem("sadak-sewa-theme") === "dark",
   );
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDark);
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
-    window.localStorage.setItem("road-care-theme", isDark ? "dark" : "light");
+    window.localStorage.setItem("sadak-sewa-theme", isDark ? "dark" : "light");
   }, [isDark]);
 
   return (

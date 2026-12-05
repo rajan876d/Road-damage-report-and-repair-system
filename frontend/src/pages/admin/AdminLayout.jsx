@@ -11,11 +11,11 @@ import {
   FileText,
   LogOut,
   Menu,
-  ShieldCheck,
   Users,
   X,
 } from "lucide-react";
 import ConfirmDialog from "../../components/ConfirmDialog";
+import BrandLogo from "../../components/BrandLogo";
 import ThemeToggle from "../../components/ThemeToggle";
 import { getCurrentUser, logoutUser } from "../../services/auth";
 
@@ -101,7 +101,7 @@ export default function AdminLayout() {
   const [isLoading, setIsLoading] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
-    () => window.localStorage.getItem("road-care-admin-sidebar-collapsed") === "true",
+    () => window.localStorage.getItem("sadak-sewa-admin-sidebar-collapsed") === "true",
   );
   const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= 768);
   const navigate = useNavigate();
@@ -149,7 +149,7 @@ export default function AdminLayout() {
 
   useEffect(() => {
     window.localStorage.setItem(
-      "road-care-admin-sidebar-collapsed",
+      "sadak-sewa-admin-sidebar-collapsed",
       String(isSidebarCollapsed),
     );
   }, [isSidebarCollapsed]);
@@ -227,14 +227,12 @@ export default function AdminLayout() {
         <div className={`flex items-center py-5 ${sidebarPadding} ${isCollapsed ? "flex-col gap-3" : "justify-between gap-2"}`}>
           <div
             className={`flex min-w-0 items-center gap-3 py-1 ${isCollapsed ? "justify-center px-0" : "px-2"}`}
-            title={isCollapsed ? "Road Care Admin workspace" : undefined}
+            title={isCollapsed ? "Sadak Sewa Admin workspace" : undefined}
           >
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-700 text-white shadow-sm shadow-blue-900/20">
-              <ShieldCheck aria-hidden="true" className="h-6 w-6" />
-            </span>
+            <BrandLogo />
             {!isCollapsed && (
               <span className="min-w-0">
-                <span className="block truncate text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">Road Care</span>
+                <span className="block truncate text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">Sadak Sewa</span>
                 <span className="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400">Admin workspace</span>
               </span>
             )}
@@ -310,7 +308,7 @@ export default function AdminLayout() {
         message="You will need to sign in again to access the administration workspace."
         onCancel={() => setIsLogoutDialogOpen(false)}
         onConfirm={handleLogout}
-        title="Sign out of Road Care?"
+        title="Sign out of Sadak Sewa?"
       />
 
       <div className="min-w-0 flex-1">
@@ -331,7 +329,7 @@ export default function AdminLayout() {
               )}
             </button>
             <div>
-              <p className="text-xs font-medium text-slate-400">Road Care / Admin</p>
+              <p className="text-xs font-medium text-slate-400">Sadak Sewa / Admin</p>
               <p className={`mt-1 text-sm font-bold ${isReviewingReports ? "text-slate-100" : "text-slate-800"}`}>
                 {isManagingUsers
                   ? "Manage users"
