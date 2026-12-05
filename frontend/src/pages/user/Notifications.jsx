@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import DashboardIcon from "../../components/DashboardIcon";
-import { getMyReports } from "../../services/issues";
-import { markNotificationsAsRead } from "../../utils/notificationReadState";
+import {
+  getNotifications,
+  markAllNotificationsAsRead,
+} from "../../services/notifications";
+import { NOTIFICATIONS_READ_EVENT } from "../../utils/notificationReadState";
 
 const damageTypeLabels = {
   pothole: "Pothole",
@@ -36,22 +39,29 @@ export default function Notifications() {
   useEffect(() => {
     let isMounted = true;
 
-    getMyReports()
-      .then((reports) => {
+    getNotifications()
+      .then(({ notifications: storedNotifications }) => {
         if (isMounted) {
           setNotifications(
-            reports
-              .filter((report) => report.status === "Invalid")
-              .map((report) => ({
-                id: report._id,
-                detail: `${report.locationName || "Location not provided"} · ${getReportType(report)}`,
-                message:
-                  report.rejectionReason ||
-                  "Your report was rejected. No reason was provided.",
-                time: formatDate(report.updatedAt),
-              })),
+            storedNotifications.map((notification) => {
+              const issue = notification.issue;
+              return {
+                id: notification._id,
+                type: notification.type,
+                title: notification.title,
+                detail: issue
+                  ? `${issue.locationName || "Location not provided"} · ${getReportType(issue)}`
+                  : "Road damage report",
+                message: notification.message,
+                time: formatDate(notification.createdAt),
+              };
+            }),
           );
-          markNotificationsAsRead(reports);
+          markAllNotificationsAsRead()
+            .then(() => {
+              window.dispatchEvent(new Event(NOTIFICATIONS_READ_EVENT));
+            })
+            .catch(() => {});
         }
       })
       .catch((requestError) => {
@@ -105,18 +115,40 @@ export default function Notifications() {
           <div className="divide-y divide-slate-100">
             {notifications.map((notification) => (
               <article
-                className="flex gap-4 bg-rose-50/40 px-5 py-5 sm:px-6"
+                className={`flex gap-4 px-5 py-5 sm:px-6 ${
+                  notification.type === "fixed"
+                    ? "bg-emerald-50/60"
+                    : notification.type === "rejected"
+                      ? "bg-rose-50/40"
+                      : "bg-slate-50/50"
+                }`}
                 key={notification.id}
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-rose-50 text-rose-700">
+                <span
+                  className={`grid size-11 shrink-0 place-items-center rounded-xl ${
+                    notification.type === "fixed"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : notification.type === "rejected"
+                        ? "bg-rose-100 text-rose-700"
+                        : "bg-blue-100 text-blue-700"
+                  }`}
+                >
                   <DashboardIcon className="size-5" name="bell" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-semibold text-slate-900">
-                    Your report was rejected
+                    {notification.title}
                   </h3>
                   <p className="mt-1 text-sm text-slate-500">{notification.detail}</p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-rose-800">
+                  <p
+                    className={`mt-2 whitespace-pre-wrap text-sm ${
+                      notification.type === "fixed"
+                        ? "text-emerald-800"
+                        : notification.type === "rejected"
+                          ? "text-rose-800"
+                          : "text-slate-700"
+                    }`}
+                  >
                     {notification.message}
                   </p>
                   <p className="mt-2 text-xs text-slate-400">{notification.time}</p>

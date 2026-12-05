@@ -1,5 +1,6 @@
 import Issue from "../models/issue.js";
 import Weights from "../models/weights.js";
+import Notification from "../models/notification.js";
 import { calculateScore } from "../../algorithms/weightedSum.js";
 
 const REAPPEAR_DAYS = 90;
@@ -201,6 +202,42 @@ const updateIssueStatus = async (
     runValidators: true,
   });
   if (!issue) throw new Error("Issue not found");
+
+  if (issue.reporters?.length) {
+    let title;
+    let message;
+    let type = "status";
+
+    if (status === "Invalid") {
+      title = "Your report was rejected";
+      message =
+        rejectionReason.trim() ||
+        "Your report was rejected. No reason was provided.";
+      type = "rejected";
+    } else if (status === "Fixed") {
+      title = "Your report was repaired";
+      message = repairNote.trim() || "The road damage has been marked as fixed.";
+      type = "fixed";
+    } else if (status === "In progress") {
+      title = "Repair work started";
+      message = "Your report is now in progress.";
+    } else if (status === "Pending") {
+      title = "Report reopened";
+      message = "Your report has been moved back to pending.";
+    }
+
+    await Notification.insertMany(
+      [...new Set(issue.reporters.map((reporterId) => String(reporterId)))].map(
+        (reporterId) => ({
+          user: reporterId,
+          issue: issue._id,
+          title,
+          message,
+          type,
+        }),
+      ),
+    );
+  }
 
   return issue;
 };

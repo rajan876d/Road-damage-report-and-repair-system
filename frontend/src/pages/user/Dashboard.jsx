@@ -19,10 +19,8 @@ import BrandLogo from "../../components/BrandLogo";
 import ThemeToggle from "../../components/ThemeToggle";
 import { getMyReports } from "../../services/issues";
 import { getMyRequests } from "../../services/requests";
-import {
-  getUnreadNotificationCount,
-  NOTIFICATIONS_READ_EVENT,
-} from "../../utils/notificationReadState";
+import { getUnreadNotificationCount as getUnreadNotifications } from "../../services/notifications";
+import { NOTIFICATIONS_READ_EVENT } from "../../utils/notificationReadState";
 import { getCurrentUser, logoutUser } from "../../services/auth";
 
 const reportsNavigation = [
@@ -379,8 +377,17 @@ export default function DashboardLayout() {
       .then((reports) => {
         if (active) {
           setMyReports(reports);
-          setUnreadNotificationCount(getUnreadNotificationCount(reports));
         }
+      })
+      .catch((requestError) => {
+        if (active) {
+          setError(requestError instanceof Error ? requestError.message : "Unable to load notification counts.");
+        }
+      });
+
+    getUnreadNotifications()
+      .then(({ unreadCount }) => {
+        if (active) setUnreadNotificationCount(unreadCount);
       })
       .catch((requestError) => {
         if (active) {
