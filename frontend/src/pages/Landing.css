@@ -407,6 +407,10 @@ html.dark .landing-integrated-hero {
     font-size: 0.82rem;
   }
 
+  .landing-login {
+    display: none;
+  }
+
   .landing-button-small {
     min-height: 38px;
     padding-inline: 11px;

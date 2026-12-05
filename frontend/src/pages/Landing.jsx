@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import BrandLogo from "../components/BrandLogo";
+import ThemeToggle from "../components/ThemeToggle";
 import { HeroSection } from "../components/ui/hero-section-2";
 import "./Landing.css";
 
@@ -43,6 +44,7 @@ export default function Landing() {
           <Link to="/completed-facilities">Completed repairs</Link>
         </nav>
         <div className="landing-header-actions">
+          <ThemeToggle />
           <Link className="landing-login" to="/login">
             Sign in
           </Link>
@@ -114,7 +116,7 @@ export default function Landing() {
           <span>Sadak Sewa</span>
         </Link>
         <p>Working together for safer, better roads.</p>
-        <span>© {new Date().getFullYear()} Sadak Sewa</span>
+
       </footer>
     </main>
   );
