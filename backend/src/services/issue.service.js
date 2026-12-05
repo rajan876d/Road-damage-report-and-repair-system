@@ -2,9 +2,12 @@ import Issue from "../models/issue.js";
 import Weights from "../models/weights.js";
 import Notification from "../models/notification.js";
 import { calculateScore } from "../../algorithms/weightedSum.js";
+import {
+  findDuplicate,
+  mergeDuplicateIssue,
+} from "../../algorithms/duplicateMerging.js";
 
 const REAPPEAR_DAYS = 90;
-const DAMAGE_SEVERITY_RANK = { small: 0, medium: 1, large: 2 };
 
 const withCurrentPriority = (issue, weights) => {
   const score = calculateScore(issue, weights);
@@ -18,11 +21,11 @@ const withCurrentPriority = (issue, weights) => {
 };
 
 const createIssue = async (userId, data) => {
-  let issue = await Issue.findOne({
-    locationName: data.locationName,
+  const openIssues = await Issue.find({
     damageType: data.damageType,
     status: { $in: ["Pending", "In progress"] },
   });
+  let issue = findDuplicate(openIssues, data);
 
   const weights = await Weights.findOne();
   if (!weights) throw new Error("Weights are not set");
@@ -30,20 +33,7 @@ const createIssue = async (userId, data) => {
   let merged = false;
 
   if (issue) {
-    issue.reportCount += 1;
-    const currentSeverity =
-      DAMAGE_SEVERITY_RANK[issue.damageSeverity] === undefined
-        ? "medium"
-        : issue.damageSeverity;
-    const submittedSeverity = data.damageSeverity ?? "medium";
-    issue.damageSeverity =
-      DAMAGE_SEVERITY_RANK[submittedSeverity] >
-      DAMAGE_SEVERITY_RANK[currentSeverity]
-        ? submittedSeverity
-        : currentSeverity;
-    if (!issue.reporters.some((id) => String(id) === String(userId))) {
-      issue.reporters.push(userId);
-    }
+    mergeDuplicateIssue(issue, data, userId);
     merged = true;
   } else {
     const now = new Date();
@@ -68,6 +58,7 @@ const createIssue = async (userId, data) => {
     });
   }
 
+  issue.weights = weights._id;
   issue.score = calculateScore(issue, weights);
   await issue.save();
   return { issue, merged };

@@ -66,9 +66,9 @@ export default function Landing() {
         subtitle="Sadak Sewa makes it easy to report road damage, follow repair progress, and help your community get where it needs to go safely."
         title={
           <>
-            A smoother journey
+           Better roads begin 
             <br />
-            <span className="text-primary">starts on your street.</span>
+            <span className="text-primary">with your report.</span>
           </>
         }
       />
@@ -82,8 +82,7 @@ export default function Landing() {
           <p className="landing-eyebrow">From report to repair</p>
           <h2 id="features-title">Your voice can move things forward.</h2>
           <p>
-            A simple way to bring road problems to light and keep track of what
-            happens next.
+           Better roads begin / with your report.
           </p>
         </div>
         <div className="landing-feature-grid">

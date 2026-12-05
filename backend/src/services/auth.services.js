@@ -12,7 +12,6 @@ const publicUser = (user) => ({
 const login = async (input) => {
   const user = await User.findOne({ email: input.email });
 
-  // same message for both cases, so nobody can find which emails exist
   if (!user) throw new Error("Wrong email or password");
 
   const isMatch = await bcrypt.compare(input.password, user.password);

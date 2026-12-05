@@ -45,6 +45,11 @@ const issueSchema = new mongoose.Schema(
     completionPhoto: { type: String, default: "" },
     repairNote: { type: String, default: "", trim: true, maxlength: 1000 },
     feedbacks: { type: [issueFeedbackSchema], default: [] },
+    weights: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Weights",
+      required: true,
+    },
     location: {
       lat: { type: Number, required: true },
       lng: { type: Number, required: true },
