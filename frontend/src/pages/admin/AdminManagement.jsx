@@ -15,10 +15,7 @@ import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import PhotoPreviewModal from "../../components/PhotoPreviewModal";
 import "leaflet/dist/leaflet.css";
 import { getPriorityList, updateIssueStatus, uploadRoadPhoto } from "../../services/issues";
-import {
-  getPriorityBadgeClasses,
-  getPriorityLabel,
-} from "../../utils/priority";
+import { getPriorityLabel } from "../../utils/priority";
 
 const DAMAGE_TYPE_LABELS = {
   pothole: "Pothole",
@@ -29,19 +26,33 @@ const DAMAGE_TYPE_LABELS = {
   zebra_crossing: "Zebra crossing",
   traffic_sign: "Traffic sign",
 };
-const PRIORITY_ORDER = { Critical: 4, High: 3, Medium: 2, Low: 1 };
 const PRIORITY_COLORS = {
   Critical: "#dc2626",
   High: "#ea580c",
   Medium: "#d97706",
   Low: "#16a34a",
 };
-const PRIORITY_CARD_BORDER_CLASSES = {
-  Critical: "border-rose-200 dark:border-rose-900/70",
-  High: "border-orange-200 dark:border-orange-900/70",
-  Medium: "border-amber-200 dark:border-amber-900/70",
-  Low: "border-emerald-200 dark:border-emerald-900/70",
+const PRIORITY_CARD_CLASSES = {
+  Critical: "border-red-200 bg-red-50 dark:border-red-900/70 dark:bg-red-950/30",
+  High: "border-orange-200 bg-orange-50 dark:border-orange-900/70 dark:bg-orange-950/30",
+  Medium: "border-amber-200 bg-amber-50 dark:border-amber-900/70 dark:bg-amber-950/30",
+  Low: "border-green-200 bg-green-50 dark:border-green-900/70 dark:bg-green-950/30",
 };
+const PRIORITY_LABEL_CLASSES = {
+  Critical: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+  High: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200",
+  Medium: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  Low: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200",
+};
+const PRIORITY_HEADING_CLASSES = {
+  Critical: "text-red-700 dark:text-red-300",
+  High: "text-orange-700 dark:text-orange-300",
+  Medium: "text-amber-700 dark:text-amber-300",
+  Low: "text-green-700 dark:text-green-300",
+};
+const NEUTRAL_CARD_CLASSES =
+  "border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-800";
+const PRIORITY_LEVELS = ["Critical", "High", "Medium", "Low"];
 const STATUS_TABS = [
   ["All", "All"],
   ["Pending", "Pending"],
@@ -97,13 +108,9 @@ const getPriorityColor = (score) =>
 const compareByPriority = (a, b) => {
   const aScore = a.score ?? 0;
   const bScore = b.score ?? 0;
-  const priorityDifference =
-    (PRIORITY_ORDER[getPriorityLabel(bScore)] || 0) -
-    (PRIORITY_ORDER[getPriorityLabel(aScore)] || 0);
-  if (priorityDifference) return priorityDifference;
-  const reportsDifference = (b.reportCount ?? 1) - (a.reportCount ?? 1);
-  if (reportsDifference) return reportsDifference;
-  return bScore - aScore;
+  const scoreDifference = bScore - aScore;
+  if (scoreDifference) return scoreDifference;
+  return (b.reportCount ?? 1) - (a.reportCount ?? 1);
 };
 
 const createPriorityIcon = (score, isHighlighted) => {
@@ -332,7 +339,11 @@ function ReportCard({
 }) {
   const score = issue.score ?? 0;
   const priority = getPriorityLabel(score);
-  const priorityBorderClass = PRIORITY_CARD_BORDER_CLASSES[priority];
+  const isNeutral = ["Fixed", "Invalid"].includes(issue.status);
+  const cardColorClass = isNeutral
+    ? NEUTRAL_CARD_CLASSES
+    : PRIORITY_CARD_CLASSES[priority];
+  const priorityLabelClass = PRIORITY_LABEL_CLASSES[priority];
   const nearby = [
     issue.nearBusRoute && "Bus route",
     issue.nearSchoolOrHospital && "School / hospital",
@@ -345,13 +356,13 @@ function ReportCard({
 
   return (
     <article
-      className={`rounded-xl border border-l-4 bg-white shadow-sm transition hover:shadow-md dark:bg-slate-900 ${priorityBorderClass} ${
+      className={`rounded-xl border border-l-8 shadow-sm transition hover:shadow-md ${cardColorClass} ${
         isSelected || isHovered ? "ring-2 ring-blue-500/60" : ""
       }`}
       id={`review-report-${issue._id}`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      style={{ borderLeftColor: getPriorityColor(score) }}
+      style={{ borderLeftColor: isNeutral ? "#64748b" : getPriorityColor(score) }}
     >
       <button
         aria-expanded={isSelected}
@@ -384,8 +395,8 @@ function ReportCard({
               {issue.locationName || "Location not provided"}
             </span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-extrabold text-slate-900 dark:bg-slate-800 dark:text-white">
-            {issue.reportCount ?? 1} report{(issue.reportCount ?? 1) === 1 ? "" : "s"}
+          <span className={`shrink-0 rounded-full px-2.5 py-1 text-sm font-semibold ${priorityLabelClass}`}>
+            {priority}
           </span>
         </span>
       </button>
@@ -393,8 +404,8 @@ function ReportCard({
       <div className="grid gap-3 px-4 pb-4 sm:grid-cols-[minmax(0,1fr)_144px]">
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-2.5 py-1 text-sm font-semibold ${getPriorityBadgeClasses(score)}`}>
-              {priority} priority
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {issue.reportCount ?? 1} report{(issue.reportCount ?? 1) === 1 ? "" : "s"}
             </span>
             <time
               className="text-sm text-slate-600 dark:text-slate-300"
@@ -629,6 +640,17 @@ export default function AdminManagement() {
       })
       .sort(compareByPriority);
   }, [issues, statusFilter, summaryFilter]);
+  const priorityGroups = useMemo(
+    () => PRIORITY_LEVELS
+      .map((priority) => ({
+        priority,
+        issues: filteredIssues.filter(
+          (issue) => getPriorityLabel(issue.score ?? 0) === priority,
+        ),
+      }))
+      .filter((group) => group.issues.length > 0),
+    [filteredIssues],
+  );
 
   useEffect(() => {
     if (!selectedIssueId || showMap || !listRef.current) return;
@@ -831,7 +853,7 @@ export default function AdminManagement() {
               <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Priority queue</h2>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Sorted by priority, then community report count.
+                  Highest priority first
                 </p>
               </div>
               <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-3 xl:flex-nowrap">
@@ -885,30 +907,44 @@ export default function AdminManagement() {
                 ref={listRef}
               >
                 {filteredIssues.length ? (
-                  <div className="mt-6 grid gap-3 lg:max-h-[calc(100vh-22rem)] lg:min-h-[32rem] lg:grid-cols-2 lg:overflow-y-auto lg:pr-2">
-                    {filteredIssues.map((issue) => (
-                      <ReportCard
-                        isHovered={hoveredIssueId === issue._id}
-                        isSelected={selectedIssueId === issue._id}
-                        isUpdating={updatingIssue === issue._id}
-                        issue={issue}
-                        key={issue._id}
-                        onMouseEnter={() => setHoveredIssueId(issue._id)}
-                        onMouseLeave={() => setHoveredIssueId(null)}
-                        onOpenComplete={() => handleMarkDone(issue)}
-                        onOpenReject={() => handleReject(issue)}
-                        onPreviewPhoto={(event) => {
-                          event?.stopPropagation?.();
-                          setPreviewPhoto({
-                            src: issue.photo,
-                            alt: "Original road damage report",
-                            title: "Report photo",
-                          });
-                        }}
-                        onSelect={() => selectReport(issue._id)}
-                        onStartWork={() => reviewIssue(issue._id, "In progress")}
-                        previousFixDays={getDaysSince(issue.previousIssue?.fixedAt)}
-                      />
+                  <div className="mt-6 space-y-6 lg:max-h-[calc(100vh-22rem)] lg:min-h-[32rem] lg:overflow-y-auto lg:pr-2">
+                    {priorityGroups.map(({ priority, issues: priorityIssues }) => (
+                      <section aria-label={`${priority} priority reports`} key={priority}>
+                        <header className="mb-3 flex items-center justify-between gap-3">
+                          <h3 className={`text-lg font-bold ${PRIORITY_HEADING_CLASSES[priority]}`}>
+                            {priority}
+                          </h3>
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${PRIORITY_LABEL_CLASSES[priority]}`}>
+                            {priorityIssues.length}
+                          </span>
+                        </header>
+                        <div className="space-y-3">
+                          {priorityIssues.map((issue) => (
+                            <ReportCard
+                              key={issue._id}
+                              isHovered={hoveredIssueId === issue._id}
+                              isSelected={selectedIssueId === issue._id}
+                              isUpdating={updatingIssue === issue._id}
+                              issue={issue}
+                              onMouseEnter={() => setHoveredIssueId(issue._id)}
+                              onMouseLeave={() => setHoveredIssueId(null)}
+                              onOpenComplete={() => handleMarkDone(issue)}
+                              onOpenReject={() => handleReject(issue)}
+                              onPreviewPhoto={(event) => {
+                                event?.stopPropagation?.();
+                                setPreviewPhoto({
+                                  src: issue.photo,
+                                  alt: "Original road damage report",
+                                  title: "Report photo",
+                                });
+                              }}
+                              onSelect={() => selectReport(issue._id)}
+                              onStartWork={() => reviewIssue(issue._id, "In progress")}
+                              previousFixDays={getDaysSince(issue.previousIssue?.fixedAt)}
+                            />
+                          ))}
+                        </div>
+                      </section>
                     ))}
                   </div>
                 ) : (
