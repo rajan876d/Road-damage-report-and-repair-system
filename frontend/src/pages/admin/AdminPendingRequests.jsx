@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Circle, MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { Clock3, Footprints, Flame, Lightbulb, MapPin, Route } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 import reportMarkerIcon from "../../components/reportMarker";
 import {
@@ -15,6 +16,12 @@ const requestLabels = {
   divider: "Divider",
 };
 
+const requestIcons = {
+  zebra_crossing: Footprints,
+  traffic_light: Lightbulb,
+  divider: Route,
+};
+
 export default function AdminPendingRequests({ embedded = false }) {
   const [activeTab, setActiveTab] = useState("pending");
   const [groups, setGroups] = useState([]);
@@ -25,6 +32,10 @@ export default function AdminPendingRequests({ embedded = false }) {
   const [isLoading, setIsLoading] = useState(true);
   const [updating, setUpdating] = useState(null);
   const [selectedRequestId, setSelectedRequestId] = useState(null);
+  const [expandedDescriptions, setExpandedDescriptions] = useState({});
+  const [showAdminNotes, setShowAdminNotes] = useState({});
+  const [confirmRejectId, setConfirmRejectId] = useState(null);
+  const [currentTime, setCurrentTime] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -33,6 +44,7 @@ export default function AdminPendingRequests({ embedded = false }) {
         if (isMounted) {
           setGroups(items);
           setHotspots(hotspotItems);
+          setCurrentTime(Date.now());
         }
       })
       .catch((requestError) => {
@@ -84,6 +96,7 @@ export default function AdminPendingRequests({ embedded = false }) {
     try {
       await reviewFacilityRequest(requestId, status, adminNotes[requestId] ?? "");
       setGroups((current) => current.filter((item) => item !== group));
+      setConfirmRejectId(null);
       const hotspotItems = await getRequestHotspots();
       setHotspots(hotspotItems);
       setNotice(status === "approved" ? "Request group approved." : "Request group rejected.");
@@ -246,6 +259,24 @@ export default function AdminPendingRequests({ embedded = false }) {
           {orderedGroups.map((group) => {
             const requestId = group.items?.[0]?._id;
             const locationNames = [...new Set(group.items.map((item) => item.locationName).filter(Boolean))];
+            const descriptions = group.items.map((item) => item.description).filter(Boolean);
+            const oldestCreatedAt = group.items.reduce((oldest, item) => {
+              const createdAt = new Date(item.createdAt).getTime();
+              return Number.isFinite(createdAt) && createdAt < oldest ? createdAt : oldest;
+            }, Infinity);
+            const waitingDays = Number.isFinite(oldestCreatedAt) && currentTime !== null
+              ? Math.max(0, Math.floor((currentTime - oldestCreatedAt) / 86400000))
+              : 0;
+            const requestIds = new Set(
+              group.items.filter((item) => item._id != null).map((item) => String(item._id)),
+            );
+            const isHotspot = hotspots.some((hotspot) =>
+              hotspot.items?.some(
+                (item) => item._id != null && requestIds.has(String(item._id)),
+              ),
+            );
+            const RequestIcon = requestIcons[group.requestType] || MapPin;
+            const isDescriptionExpanded = Boolean(expandedDescriptions[requestId]);
             const isSelected = group.items.some(
               (item) => item._id === selectedRequestId,
             );
@@ -259,17 +290,54 @@ export default function AdminPendingRequests({ embedded = false }) {
                 id={`facility-request-cluster-${requestId}`}
                 key={`${group.requestType}-${group.center.lat}-${group.center.lng}`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-sm font-bold text-slate-900">{requestLabels[group.requestType] || group.requestType}</h2>
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-600">{locationNames.join(", ") || "Location not provided"}</p>
+                <header className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-700">
+                      <RequestIcon aria-hidden="true" className="size-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-bold text-slate-900">{requestLabels[group.requestType] || group.requestType}</h2>
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-600">{locationNames.join(", ") || "Location not provided"}</p>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900">{group.count} request{group.count === 1 ? "" : "s"}</span>
-                  </div>
+                  <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
+                    {group.count} request{group.count === 1 ? "" : "s"}
+                  </span>
+                </header>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">
+                    <Clock3 aria-hidden="true" className="size-3.5" />
+                    Waiting {waitingDays} days
+                  </span>
+                  {isHotspot && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-800">
+                      <Flame aria-hidden="true" className="size-3.5" />
+                      In hotspot
+                    </span>
+                  )}
                 </div>
-                {group.items.some((item) => item.description) && (
-                  <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-xs leading-5 text-slate-600">{group.items.map((item) => item.description).filter(Boolean).join("\n")}</p>
+                {descriptions.length > 0 && (
+                  <div className="mt-3 space-y-1">
+                    <p className="whitespace-pre-wrap text-xs leading-5 text-slate-600">{descriptions[0]}</p>
+                    {isDescriptionExpanded && descriptions.slice(1).map((description, index) => (
+                      <p className="whitespace-pre-wrap text-xs leading-5 text-slate-600" key={`${index}-${description}`}>
+                        {description}
+                      </p>
+                    ))}
+                    {descriptions.length > 1 && (
+                      <button
+                        aria-expanded={isDescriptionExpanded}
+                        className="text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+                        onClick={() => setExpandedDescriptions((current) => ({
+                          ...current,
+                          [requestId]: !current[requestId],
+                        }))}
+                        type="button"
+                      >
+                        {isDescriptionExpanded ? "Show less" : `+${descriptions.length - 1} more`}
+                      </button>
+                    )}
+                  </div>
                 )}
                 <p className="mt-3 text-xs text-slate-600">
                   <span className="font-semibold text-slate-800">Reported by:</span>{" "}
@@ -279,19 +347,73 @@ export default function AdminPendingRequests({ embedded = false }) {
                       .filter(Boolean),
                   )].join(", ") || `${group.count} reporter${group.count === 1 ? "" : "s"}`}
                 </p>
-                <label className="mt-3 block text-[11px] font-semibold text-slate-700">
-                  Admin note <span className="font-normal text-slate-500">(optional)</span>
-                  <textarea
-                    className="mt-1 min-h-12 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-xs font-normal text-slate-800 outline-none"
-                    maxLength={1000}
-                    onChange={(event) => setAdminNotes((current) => ({ ...current, [requestId]: event.target.value }))}
-                    value={adminNotes[requestId] ?? ""}
-                  />
-                </label>
-                <div className="mt-3 flex justify-end gap-2">
-                  <button className="min-h-8 rounded-lg border border-rose-200 px-2.5 text-xs font-semibold text-rose-700 disabled:opacity-60" disabled={updating === requestId} onClick={() => reviewGroup(group, "rejected")} type="button">Reject</button>
-                  <button className="min-h-8 rounded-lg bg-emerald-700 px-2.5 text-xs font-semibold text-white disabled:opacity-60" disabled={updating === requestId} onClick={() => reviewGroup(group, "approved")} type="button">{updating === requestId ? "Updating..." : "Approve"}</button>
+                <div className="mt-3">
+                  <button
+                    aria-expanded={Boolean(showAdminNotes[requestId])}
+                    className="text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+                    onClick={() => setShowAdminNotes((current) => ({
+                      ...current,
+                      [requestId]: !current[requestId],
+                    }))}
+                    type="button"
+                  >
+                    {showAdminNotes[requestId] ? "Hide note" : "Add note"}
+                  </button>
+                  {showAdminNotes[requestId] && (
+                    <label className="mt-2 block text-[11px] font-semibold text-slate-700">
+                      Admin note <span className="font-normal text-slate-500">(optional)</span>
+                      <textarea
+                        className="mt-1 min-h-12 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-xs font-normal text-slate-800 outline-none"
+                        maxLength={1000}
+                        onChange={(event) => setAdminNotes((current) => ({ ...current, [requestId]: event.target.value }))}
+                        value={adminNotes[requestId] ?? ""}
+                      />
+                    </label>
+                  )}
                 </div>
+                {confirmRejectId === requestId ? (
+                  <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3" role="group" aria-label="Confirm rejection">
+                    <p className="text-xs font-semibold text-rose-900">
+                      Reject all {group.count} requests in this group?
+                    </p>
+                    <div className="mt-2 flex justify-end gap-2">
+                      <button
+                        className="min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700"
+                        onClick={() => setConfirmRejectId(null)}
+                        type="button"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        className="min-h-8 rounded-lg bg-rose-700 px-2.5 text-xs font-semibold text-white disabled:opacity-60"
+                        disabled={updating === requestId}
+                        onClick={() => reviewGroup(group, "rejected")}
+                        type="button"
+                      >
+                        {updating === requestId ? "Updating..." : `Confirm reject all (${group.count})`}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-3 flex justify-end gap-2">
+                    <button
+                      className="min-h-8 rounded-lg border border-rose-200 px-2.5 text-xs font-semibold text-rose-700 disabled:opacity-60"
+                      disabled={updating === requestId}
+                      onClick={() => setConfirmRejectId(requestId)}
+                      type="button"
+                    >
+                      Reject all ({group.count})
+                    </button>
+                    <button
+                      className="min-h-8 rounded-lg bg-emerald-700 px-2.5 text-xs font-semibold text-white disabled:opacity-60"
+                      disabled={updating === requestId}
+                      onClick={() => reviewGroup(group, "approved")}
+                      type="button"
+                    >
+                      {updating === requestId ? "Updating..." : `Approve all (${group.count})`}
+                    </button>
+                  </div>
+                )}
               </article>
             );
           })}
