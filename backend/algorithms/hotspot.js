@@ -8,8 +8,7 @@ const getCenter = (items) => ({
 export const detectHotspots = (
   requests,
   radius = 200,
-  minTypes = 2,
-  minTotal = 3,
+  minTotal = 6,
 ) => {
   const remaining = [...requests];
   const hotspots = [];
@@ -32,7 +31,7 @@ export const detectHotspots = (
     }
 
     const types = [...new Set(items.map((item) => item.requestType))];
-    if (types.length >= minTypes || items.length >= minTotal) {
+    if (items.length >= minTotal) {
       hotspots.push({
         center: getCenter(items),
         radius,

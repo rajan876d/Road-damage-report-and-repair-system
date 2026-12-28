@@ -14,6 +14,7 @@ import Register from "./pages/auth/Register";
 import Report from "./pages/user/Report";
 import CompletedFacilities from "./pages/CompletedFacilities";
 import Landing from "./pages/Landing";
+import NotFound from "./pages/NotFound";
 import { ThemeInitializer } from "./components/ThemeToggle";
 
 export default function App() {
@@ -39,7 +40,7 @@ export default function App() {
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
-        <Route path="*" element={<Navigate replace to="/login" />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

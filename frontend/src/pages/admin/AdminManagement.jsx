@@ -34,7 +34,13 @@ const PRIORITY_COLORS = {
   Critical: "#dc2626",
   High: "#ea580c",
   Medium: "#d97706",
-  Low: "#64748b",
+  Low: "#16a34a",
+};
+const PRIORITY_CARD_BORDER_CLASSES = {
+  Critical: "border-rose-200 dark:border-rose-900/70",
+  High: "border-orange-200 dark:border-orange-900/70",
+  Medium: "border-amber-200 dark:border-amber-900/70",
+  Low: "border-emerald-200 dark:border-emerald-900/70",
 };
 const STATUS_TABS = [
   ["All", "All"],
@@ -326,6 +332,7 @@ function ReportCard({
 }) {
   const score = issue.score ?? 0;
   const priority = getPriorityLabel(score);
+  const priorityBorderClass = PRIORITY_CARD_BORDER_CLASSES[priority];
   const nearby = [
     issue.nearBusRoute && "Bus route",
     issue.nearSchoolOrHospital && "School / hospital",
@@ -338,7 +345,7 @@ function ReportCard({
 
   return (
     <article
-      className={`rounded-xl border border-slate-200 border-l-4 bg-white shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-900 ${
+      className={`rounded-xl border border-l-4 bg-white shadow-sm transition hover:shadow-md dark:bg-slate-900 ${priorityBorderClass} ${
         isSelected || isHovered ? "ring-2 ring-blue-500/60" : ""
       }`}
       id={`review-report-${issue._id}`}
